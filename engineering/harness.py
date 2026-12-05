@@ -8,6 +8,7 @@ import json
 import os
 from pathlib import Path
 import re
+import shutil
 import subprocess
 import tempfile
 
@@ -64,7 +65,7 @@ def scope_path(value):
     return path
 
 
-def snapshot():
+def raw_snapshot():
     paths = git("diff", "--no-renames", "--name-only", "-z", "HEAD").split("\0")
     paths += git("diff", "--cached", "--no-renames", "--name-only", "-z", "HEAD").split("\0")
     paths += git("ls-files", "--others", "--exclude-standard", "-z").split("\0")
@@ -80,6 +81,25 @@ def snapshot():
         else:
             entries[name] = "deleted"
     return {"head": git("rev-parse", "HEAD"), "paths": entries}
+
+
+def committed_entry(path):
+    mode = git("ls-tree", "HEAD", "--", path).split()
+    if not mode or mode[0] not in {"100644", "100755"}:
+        return None
+    content = subprocess.check_output(["git", "show", f"HEAD:{path}"], cwd=ROOT)
+    return f"{73 if mode[0] == '100755' else 0}:{sha(content)}"
+
+
+def snapshot():
+    view = raw_snapshot()
+    maintenance = read(STATE).get("maintenance")
+    if maintenance and maintenance["status"] == "APPROVED":
+        require(all((view["paths"][p] if p in view["paths"] else committed_entry(p)) == digest
+                    for p, digest in maintenance["paths"].items()),
+                "Approved maintenance files changed; reopen the maintenance gate")
+        view["paths"] = {p: digest for p, digest in view["paths"].items() if p not in maintenance["paths"]}
+    return view
 
 
 def fingerprint():
@@ -185,8 +205,9 @@ def validation_ready(item):
                 f"Validation artifact missing or changed: {key}")
 
 
-def elapsed(item):
-    return (clock() - dt.datetime.fromisoformat(item["started"])).total_seconds()
+def remaining_seconds(state, item):
+    elapsed = (clock() - dt.datetime.fromisoformat(item["started"])).total_seconds()
+    return state["limits"]["max_minutes_per_run"] * 60 - elapsed
 
 
 def make_bundle(args):
@@ -259,9 +280,125 @@ def check_skills(paths, identical):
     return {"skills_checked": len(inventories), "identical": identical}
 
 
+def maintenance_action(state, args):
+    key, item = current(state)
+    pending = state.get("maintenance")
+    if args.command == "maintenance-open":
+        require(not pending or pending["status"] == "APPROVED", "Maintenance is already open")
+        require(item and item["status"] in {"IN_PROGRESS", "VALIDATING", "REJECTED", "BLOCKED"},
+                "No interruptible milestone")
+        scope = sorted({scope_path(path).as_posix() for path in args.paths})
+        require(scope and all(
+            (path.startswith("engineering/") and path != "engineering/state.json")
+            or any(path.startswith(f".agents/skills/{name}/")
+                   for name in ("milestone-executor", "milestone-judge", "release-manager"))
+            for path in scope
+        ), "Maintenance scope must be separate engineering files")
+        if pending:
+            require({p for p, digest in pending["paths"].items() if committed_entry(p) != digest} <= set(scope),
+                    "Include previous uncommitted maintenance paths")
+        require(args.reference.strip(), "Maintenance authorization and defect evidence are required")
+        if args.resume_window is not None:
+            require(args.resume_window.strip(), "Recovery window requires a nonblank authorization record")
+        raw = raw_snapshot()
+        state.setdefault("maintenance_history", [])
+        if pending:
+            state["maintenance_history"].append(pending)
+        state["maintenance"] = {"status": "OPEN", "reference": args.reference, "scope": scope,
+                                "milestone": key, "resume_status": item["status"],
+                                "executor": args.executor or item["executor"],
+                                "resume_window_authorization": args.resume_window,
+                                "before": {**raw, "paths": {p: d for p, d in raw["paths"].items() if p not in scope}}}
+        return {"action": "fix-harness", "scope": scope, "milestone": key}
+    require(pending and pending["milestone"] == key, "No active maintenance for this milestone")
+    raw = raw_snapshot()
+    actual = {p: raw["paths"].get(p) for p in pending["scope"]}
+    require(all(d and re.fullmatch(r"(0|73):[0-9a-f]{64}", d) for d in actual.values()),
+            "Maintenance requires changed regular files")
+    outside = {**raw, "paths": {p: d for p, d in raw["paths"].items() if p not in actual}}
+    require(outside == pending["before"], "Non-maintenance work changed during isolation")
+    if args.command == "maintenance-test":
+        require(pending["status"] in {"OPEN", "TESTED"}, "Maintenance is not open")
+        tests = pending.get("tests", [])
+        require(len(tests) < state["limits"]["max_checks_per_run"], "Maintenance check budget exhausted")
+        failed_tests = sum(test["exit_code"] != 0 for test in tests)
+        rejected_reviews = sum(report["verdict"] == "REJECTED"
+                               for report in pending.get("reviews", []))
+        require(failed_tests + rejected_reviews < state["limits"]["max_attempts_per_failure"],
+                "Maintenance correction budget exhausted")
+        output = Path(args.output)
+        require(output.is_absolute() and not output.resolve().is_relative_to(ROOT),
+                "Use external evidence storage")
+        with tempfile.TemporaryDirectory(prefix="harness-maintenance-") as directory, output.open("xb") as log:
+            sandbox = Path(directory) / "repo"
+            subprocess.run(["git", "clone", "--quiet", "--shared", "--no-tags", "--no-checkout",
+                            str(ROOT), str(sandbox)], check=True, timeout=60, stdout=log, stderr=subprocess.STDOUT)
+            subprocess.run(["git", "checkout", "--quiet", "--detach", raw["head"]], cwd=sandbox,
+                           check=True, timeout=60, stdout=log, stderr=subprocess.STDOUT)
+            for path in actual:
+                target = sandbox / path
+                target.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(ROOT / path, target)
+            try:
+                result = subprocess.run(["python3", "-B", "-m", "unittest", "discover", "-s",
+                                         "engineering", "-p", "test_*.py", "-v"], cwd=sandbox,
+                                        stdout=log, stderr=subprocess.STDOUT,
+                                        timeout=state["limits"]["max_seconds_per_check"])
+                exit_code = result.returncode
+            except subprocess.TimeoutExpired:
+                log.write(b"Maintenance test timed out.\n")
+                exit_code = None
+        require(raw_snapshot() == raw, "Worktree changed during isolated maintenance tests")
+        test = {"output": str(output), "sha256": sha(output.read_bytes()), "exit_code": exit_code, "paths": actual}
+        pending.setdefault("tests", []).append(test)
+        pending["status"] = "TESTED" if exit_code == 0 else "OPEN"
+        return {"status": pending["status"], "test": test}
+    require(pending["status"] == "TESTED", "Isolated maintenance tests must pass first")
+    evidence = pending["tests"][-1]
+    require(evidence["paths"] == actual and sha(Path(evidence["output"]).read_bytes()) == evidence["sha256"],
+            "Maintenance candidate or evidence changed")
+    if args.command == "maintenance-handoff":
+        return {"milestone": key, "reference": pending["reference"], "base": raw["head"],
+                "scope": pending["scope"], "test": evidence,
+                "resume_window_authorization": pending.get("resume_window_authorization")}
+    report = read(args.report)
+    require(report["paths"] == actual and report["test_sha256"] == evidence["sha256"]
+            and report["reviewer"].strip() not in {item["executor"], pending.get("executor")}
+            and report["reviewer"].strip()
+            and report["evidence"].strip() and report["verdict"] in {"APPROVED", "REJECTED"},
+            "Independent maintenance verdict does not match the tested candidate")
+    pending.setdefault("reviews", []).append(report)
+    if report["verdict"] == "REJECTED":
+        pending["status"] = "OPEN"
+        return {"status": "OPEN", "action": "fix-harness"}
+    pending.update(status="APPROVED", paths=actual)
+    item["scope"] = [p for p in item["scope"] if p not in actual]
+    checkpoint_paths = item.get("checkpoint", {}).get("paths", {})
+    excluded_checkpoint_paths = {p: checkpoint_paths.pop(p) for p in actual if p in checkpoint_paths}
+    authorization = (pending.get("resume_window_authorization") or "").strip()
+    if ("started" in item and remaining_seconds(state, item) <= 0 and authorization
+            and not any("run_interrupted_by_maintenance" in event for event in item["history"])):
+        item["history"].append({"run_interrupted_by_maintenance": item["started"],
+                                "authorization": authorization, "resumed": clock().isoformat()})
+        item["started"] = item["history"][-1]["resumed"]
+    item["history"].append({"maintenance": actual, "evidence": evidence, "maintenance_review": report,
+                            "resume_status": pending["resume_status"],
+                            "excluded_checkpoint_paths": excluded_checkpoint_paths})
+    return {"status": "APPROVED", "action": "resume-milestone", "milestone": key,
+            "resume_status": pending["resume_status"]}
+
+
 def handle(state, args):
     key, item = current(state)
     command = args.command
+    if command.startswith("maintenance-"):
+        return maintenance_action(state, args)
+    maintenance = state.get("maintenance")
+    if maintenance and maintenance["status"] != "APPROVED":
+        require(command in {"next", "check"}, "Finish independent harness maintenance first")
+        return {"action": "resume-maintenance", "status": maintenance["status"],
+                "milestone": maintenance["milestone"], "scope": maintenance["scope"],
+                "next": "independent-review" if maintenance["status"] == "TESTED" else "fix-and-test"}
     if command == "next":
         return next_action(state)
     if command == "check":
@@ -314,7 +451,7 @@ def handle(state, args):
         require(status == "IN_PROGRESS" and args.id in item["required_checks"], "Check is not in the active plan")
         limits = state["limits"]
         require(item["checks_run"] < limits["max_checks_per_run"], "Validation check budget exhausted")
-        remaining = limits["max_minutes_per_run"] * 60 - elapsed(item)
+        remaining = remaining_seconds(state, item)
         require(remaining > 0, "Execution time budget exhausted")
         check_scope(item, snapshot())
         argv = args.argv
@@ -341,7 +478,7 @@ def handle(state, args):
         return result
     elif command == "submit":
         require(status == "IN_PROGRESS", "No implementation to submit")
-        require(elapsed(item) < state["limits"]["max_minutes_per_run"], "Execution time budget exhausted")
+        require(remaining_seconds(state, item) > 0, "Execution time budget exhausted")
         check_scope(item, snapshot())
         item.update(candidate=fingerprint(), reviewed_snapshot=snapshot(), status="VALIDATING")
     elif command == "handoff":
@@ -371,11 +508,14 @@ def handle(state, args):
     elif command == "correct":
         require(status in {"REJECTED", "FIX_REQUIRED"} and "correction" in item["approvals"],
                 "Authorized rejected candidate required")
-        require(elapsed(item) < state["limits"]["max_minutes_per_run"], "Correction time budget exhausted")
+        require(remaining_seconds(state, item) > 0, "Correction time budget exhausted")
         review = next(event["review"] for event in reversed(item["history"]) if "review" in event)
         failures = {criterion: result for criterion, result in review["results"].items()
                     if result["status"] != "PASS"}
-        require(all(result["status"] == "FAIL" for result in failures.values()), "Resolve external blockers first")
+        require(all(result["status"] == "FAIL" for result in failures.values()) or args.resolution.strip(),
+                "Resolve external blockers first")
+        if args.resolution:
+            item["history"].append({"correction_blocker_resolution": args.resolution})
         require(all(item["attempts"].get(criterion, 0) < state["limits"]["max_attempts_per_failure"]
                     for criterion in failures), "Correction attempt budget exhausted")
         path = ROOT / f"specs/milestones/milestone-fix-{key[1:]}.md"
@@ -391,7 +531,7 @@ def handle(state, args):
         item.update(status="FIX_REQUIRED", correction=path.relative_to(ROOT).as_posix())
     elif command == "repair":
         require(status == "FIX_REQUIRED" and "correction" in item["approvals"], "No authorized repair")
-        require(elapsed(item) < state["limits"]["max_minutes_per_run"], "Correction time budget exhausted")
+        require(remaining_seconds(state, item) > 0, "Correction time budget exhausted")
         review = next(event["review"] for event in reversed(item["history"]) if "review" in event)
         for criterion, result in review["results"].items():
             if result["status"] != "PASS":
@@ -414,7 +554,11 @@ def handle(state, args):
         require(re.search(rf"^## \[({re.escape(args.version[1:])})\] - \d{{4}}-\d{{2}}-\d{{2}}$",
                           git("show", "HEAD:CHANGELOG.md"), re.M), "Missing dated changelog entry")
         changed = set(git("diff", "--name-only", "-z", base, head).split("\0")) - {""}
-        bookkeeping = {"CHANGELOG.md", "engineering/state.json"}
+        maintenance_paths = state.get("maintenance", {}).get("paths", {})
+        bookkeeping = {"CHANGELOG.md", "engineering/state.json"} | maintenance_paths.keys()
+        for path, digest in maintenance_paths.items():
+            require(committed_entry(path) == digest,
+                    f"Release differs from maintenance review: {path}")
         reviewed = item["reviewed_snapshot"]["paths"]
         baseline = item["checkpoint"]["paths"]
         work = {path for path in reviewed.keys() | baseline.keys() if reviewed.get(path) != baseline.get(path)}
@@ -427,7 +571,7 @@ def handle(state, args):
                 content = subprocess.check_output(["git", "show", f"HEAD:{path}"], cwd=ROOT)
                 entry = f"{73 if mode[0] == '100755' else 0}:{sha(content)}"
             require(entry == reviewed.get(path, "deleted"), f"Release differs from review: {path}")
-        require(not snapshot()["paths"], "Release has pending worktree changes")
+        require(not raw_snapshot()["paths"], "Release has pending worktree changes")
         item.update(status="RELEASED", release={"version": args.version, "commit": head})
     elif command == "resubmit":
         require(status == "VALIDATING" and fingerprint() != item["candidate"], "No stale candidate")
@@ -451,6 +595,14 @@ def handle(state, args):
 def parser():
     root = argparse.ArgumentParser()
     commands = root.add_subparsers(dest="command", required=True)
+    open_maintenance = commands.add_parser("maintenance-open")
+    open_maintenance.add_argument("--reference", required=True)
+    open_maintenance.add_argument("--executor", help="Identity of a maintainer distinct from the milestone executor")
+    open_maintenance.add_argument("--resume-window", help="Explicit authorization for one fresh bounded run after interruption")
+    open_maintenance.add_argument("paths", nargs="+")
+    commands.add_parser("maintenance-test").add_argument("output")
+    commands.add_parser("maintenance-handoff")
+    commands.add_parser("maintenance-review").add_argument("report")
     for name in ("next", "check", "handoff", "bundle", "skills", "commits", "approve", "start", "run",
                  "submit", "review", "correct", "repair", "wait", "block", "unblock", "resubmit", "release"):
         cmd = commands.add_parser(name)
@@ -476,6 +628,8 @@ def parser():
             cmd.add_argument("--version")
         if name in {"start", "review", "release"}:
             cmd.add_argument({"start": "plan", "review": "report", "release": "version"}[name])
+        if name == "correct":
+            cmd.add_argument("--resolution", default="")
         if name == "wait":
             cmd.add_argument("gate", choices=("start", "release"))
         if name in {"block", "unblock", "resubmit"}:
@@ -503,7 +657,7 @@ def main():
                 write(STATE, state)
         print(json.dumps(result, indent=2, ensure_ascii=False))
         return 1 if args.command == "run" and result["status"] != "PASS" else 0
-    except (ValueError, KeyError, TypeError, OSError, subprocess.CalledProcessError) as error:
+    except (ValueError, KeyError, TypeError, OSError, subprocess.SubprocessError) as error:
         print(json.dumps({"blocked": str(error)}, ensure_ascii=False))
         return 2
 

@@ -1,4 +1,6 @@
 """Controlled scenarios. All writes and Git operations use disposable fixtures."""
+import datetime as dt
+import hashlib
 import json
 from pathlib import Path
 import shutil
@@ -31,6 +33,12 @@ class HarnessTest(unittest.TestCase):
         self.state = self.root / "engineering/state.json"
         data = json.loads((ENGINEERING / "state.json").read_text())
         data["milestones"]["M0"]["release"]["commit"] = self.git("rev-parse", "HEAD")
+        for key, milestone in data["milestones"].items():
+            if key == "M0":
+                continue
+            data["milestones"][key] = {
+                field: milestone[field] for field in ("plan", "depends_on", "requirements")
+            } | {"status": "PENDING", "attempts": {}, "approvals": {}, "history": []}
         self.state.write_text(json.dumps(data))
         self.plan = self.sandbox / "plan.json"
         self.plan.write_text(json.dumps({"executor": "executor", "criteria": ["criterion"],
@@ -52,6 +60,12 @@ class HarnessTest(unittest.TestCase):
     def start(self):
         self.approval("start")
         self.cli("start", "M1", self.plan)
+
+    def set_elapsed_minutes(self, minutes):
+        data = json.loads(self.state.read_text())
+        started = dt.datetime.now(dt.timezone.utc) - dt.timedelta(minutes=minutes)
+        data["milestones"]["M1"]["started"] = started.isoformat()
+        self.state.write_text(json.dumps(data))
 
     def check(self, name, exit_code=0):
         return self.cli("run", "M1", "check", self.sandbox / name, "--",
@@ -82,6 +96,63 @@ class HarnessTest(unittest.TestCase):
         self.assertEqual(self.cli("next")["action"], "independent-review")
         self.assertEqual(self.cli("handoff")["checks"]["check"]["exit_code"], 0)
 
+    def test_submit_uses_minutes_and_blocks_after_deadline(self):
+        self.start()
+        self.set_elapsed_minutes(46)
+        self.assertIn("time budget", self.cli("submit", "M1", code=2)["blocked"])
+        self.set_elapsed_minutes(2)
+        self.check("within-budget")
+        self.cli("submit", "M1")
+
+    def test_maintenance_freezes_milestone_and_requires_separate_review(self):
+        self.start()
+        self.check("before-maintenance", 1)
+        self.cli("submit", "M1")
+        self.review("FAIL")
+        self.script.write_text(self.script.read_text() + "\n")
+        self.cli("maintenance-open", "--reference", "authorized fixture",
+                 "--resume-window", " ", "engineering/harness.py", code=2)
+        self.cli("maintenance-open", "--reference", "authorized fixture",
+                 "--resume-window", "human fixture authorizes one bounded recovery", "engineering/harness.py")
+        self.assertEqual(self.cli("next")["action"], "resume-maintenance")
+        self.cli("submit", "M1", code=2)
+        report = self.sandbox / "maintenance-review.json"
+        report.write_text("{}")
+        self.cli("maintenance-review", report, code=2)
+
+        # Simulate an isolated runner receipt without running this test recursively.
+        data = json.loads(self.state.read_text())
+        log = self.sandbox / "maintenance.log"
+        log.write_text("fixture test output")
+        paths = {"engineering/harness.py": "0:" + hashlib.sha256(self.script.read_bytes()).hexdigest()}
+        digest = hashlib.sha256(log.read_bytes()).hexdigest()
+        data["maintenance"].update(status="TESTED", tests=[
+            {"output": str(log), "sha256": digest, "exit_code": 0, "paths": paths},
+        ])
+        self.state.write_text(json.dumps(data))
+        handoff = self.cli("maintenance-handoff")
+        self.assertEqual(handoff["test"]["paths"], paths)
+        self.assertNotIn("history", handoff)
+        self.assertEqual(handoff["resume_window_authorization"], "human fixture authorizes one bounded recovery")
+        self.assertEqual(self.cli("next")["next"], "independent-review")
+        verdict = {"paths": paths, "test_sha256": digest, "reviewer": "executor",
+                   "verdict": "APPROVED", "evidence": "fixture test receipt"}
+        report.write_text(json.dumps(verdict))
+        self.cli("maintenance-review", report, code=2)
+        verdict["reviewer"] = "independent-fixture"
+        report.write_text(json.dumps(verdict))
+        self.set_elapsed_minutes(46)
+        self.assertEqual(self.cli("maintenance-review", report)["action"], "resume-milestone")
+        self.approval("correction")
+        self.cli("correct", "M1")
+        self.cli("repair", "M1")
+        self.check("m1")
+        self.cli("submit", "M1")
+        self.assertEqual(self.cli("handoff")["required_checks"], ["check"])
+        self.assertEqual(self.cli("handoff")["scope"], ["README.md"])
+        self.script.write_text(self.script.read_text() + "\n")
+        self.assertIn("maintenance files changed", self.cli("next", code=2)["blocked"])
+
     def test_failed_check_cannot_be_approved_or_released(self):
         self.start()
         self.check("failed", 1)
@@ -106,6 +177,7 @@ class HarnessTest(unittest.TestCase):
 
     def test_correction_and_bounded_retries(self):
         self.start()
+        self.set_elapsed_minutes(2)
         correction = self.root / "specs/milestones/milestone-fix-1.md"
         for attempt in range(4):
             self.check(f"failure-{attempt}", 1)

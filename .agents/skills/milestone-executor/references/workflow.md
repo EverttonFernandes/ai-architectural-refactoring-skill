@@ -7,3 +7,9 @@ Persist the authorized work plan and mandatory check IDs before changing deliver
 For M1, agent-assisted reading produces a draft for human review. Record which findings and lines the student actually reviewed before completing the manual-analysis criterion.
 
 When the judge rejects, preserve the review and record the corrective milestone through the harness. Start a correction only within the approved plan and remaining limits. Rerun affected validations and submit the new snapshot. Stop at external blockers, expired limits, persistent failure, or a materially changed authorization scope. Bind Phase 3, contract changes, destructive actions and remote writes to distinct approvals under the existing specification.
+
+## Automatic role transitions
+
+When `next` selects independent review, call Codex delegation with a fresh reviewer context (no history fork). For a TESTED maintenance checkpoint use `maintenance-handoff`; for a submitted milestone use `handoff`. Provide only the relevant skill instructions, required criteria, scoped diff, raw evidence and the applicable human approval, without the executor transcript. Give the reviewer read-only work and request a receipt. Wait within the configured bounds and submit the returned receipt through the matching review command. Never fill in or rewrite the verdict yourself. On rejection, use the authorized corrective scope and retry budget, then regenerate the packet and delegate again. A maintenance approval resumes the interrupted checkpoint.
+
+For an approved milestone, invoke the release-manager role for read-only release preparation. Obtain its checklist and commit proposal, then ask the human for release authorization. Commits, tags and publication use their own authorizations. If delegation is unavailable, persist the exact blocker and leave the candidate pending.
