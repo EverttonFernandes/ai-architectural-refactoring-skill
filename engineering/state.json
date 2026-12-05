@@ -1,0 +1,178 @@
+{
+  "schema": 1,
+  "limits": {
+    "max_attempts_per_failure": 3,
+    "max_minutes_per_run": 45,
+    "max_seconds_per_check": 900,
+    "max_checks_per_run": 20
+  },
+  "milestones": {
+    "M0": {
+      "plan": "specs/milestones/milestone-0.md",
+      "depends_on": [],
+      "requirements": [
+        "R14",
+        "R18"
+      ],
+      "status": "RELEASED",
+      "attempts": {},
+      "approvals": {
+        "release": {
+          "reference": "specs/milestones/milestone-0.md",
+          "scope": "Foundation v1.0.0 and publication to origin only",
+          "version": "v1.0.0"
+        }
+      },
+      "history": [],
+      "release": {
+        "version": "v1.0.0",
+        "commit": "55a0b6ffb718862ed673225719e82ed3fd38937aee4533818207970de6dd64c7"
+      },
+      "evidence": [
+        "specs/milestones/milestone-0.md",
+        "specs/milestones/milestone-fix-0.md"
+      ],
+      "verdict": "APPROVED"
+    },
+    "M1": {
+      "plan": "specs/milestones/milestone-1.md",
+      "depends_on": [
+        "M0"
+      ],
+      "requirements": [
+        "R01",
+        "R11",
+        "R13",
+        "R16",
+        "R17",
+        "R18"
+      ],
+      "status": "PENDING",
+      "attempts": {},
+      "approvals": {},
+      "history": []
+    },
+    "M2": {
+      "plan": "specs/milestones/milestone-2.md",
+      "depends_on": [
+        "M1"
+      ],
+      "requirements": [
+        "R02",
+        "R03",
+        "R04",
+        "R05",
+        "R08",
+        "R15",
+        "R16",
+        "R17",
+        "R18"
+      ],
+      "status": "PENDING",
+      "attempts": {},
+      "approvals": {},
+      "history": []
+    },
+    "M3": {
+      "plan": "specs/milestones/milestone-3.md",
+      "depends_on": [
+        "M2"
+      ],
+      "requirements": [
+        "R06",
+        "R07",
+        "R08",
+        "R09",
+        "R10",
+        "R11",
+        "R13",
+        "R14",
+        "R16",
+        "R17",
+        "R18"
+      ],
+      "status": "PENDING",
+      "attempts": {},
+      "approvals": {},
+      "history": []
+    },
+    "M4": {
+      "plan": "specs/milestones/milestone-4.md",
+      "depends_on": [
+        "M3"
+      ],
+      "requirements": [
+        "R06",
+        "R07",
+        "R08",
+        "R09",
+        "R10",
+        "R11",
+        "R12",
+        "R13",
+        "R14",
+        "R16",
+        "R17",
+        "R18"
+      ],
+      "status": "PENDING",
+      "attempts": {},
+      "approvals": {},
+      "history": []
+    },
+    "M5": {
+      "plan": "specs/milestones/milestone-5.md",
+      "depends_on": [
+        "M4"
+      ],
+      "requirements": [
+        "R06",
+        "R07",
+        "R08",
+        "R09",
+        "R10",
+        "R11",
+        "R12",
+        "R13",
+        "R14",
+        "R16",
+        "R17",
+        "R18"
+      ],
+      "status": "PENDING",
+      "attempts": {},
+      "approvals": {},
+      "history": []
+    },
+    "M6": {
+      "plan": "specs/milestones/milestone-6.md",
+      "depends_on": [
+        "M5"
+      ],
+      "requirements": [
+        "R01",
+        "R02",
+        "R03",
+        "R04",
+        "R05",
+        "R06",
+        "R07",
+        "R08",
+        "R09",
+        "R10",
+        "R11",
+        "R12",
+        "R13",
+        "R14",
+        "R15",
+        "R16",
+        "R17",
+        "R18"
+      ],
+      "status": "PENDING",
+      "attempts": {},
+      "approvals": {},
+      "history": []
+    }
+  }
+}

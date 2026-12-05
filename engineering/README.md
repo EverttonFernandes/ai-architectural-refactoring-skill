@@ -1,0 +1,35 @@
+# Engineering harness
+
+Run `$milestone-executor` from the repository root in Codex. Repository-local skills are discovered under `.agents/skills/`. The harness and these skills belong to repository engineering. Product distribution includes only the product skill and its own resources.
+
+## State and context
+
+`state.json` is the versioned checkpoint. Its milestone entries link criteria to the authoritative plans and requirement IDs. Runtime status, attempts, evidence, approvals and blockers are written atomically under a repository lock. The current version is the last RELEASED entry, cross-checked against its annotated tag, commit ancestry and committed evidence paths. The first unreleased entry determines the next action. Preserve the checkpoint with authorized project commits, and keep durable private check logs outside the evaluated workspace. Run `check` after restoring a checkpoint. Missing or stale evidence must be resolved before approval.
+
+Use `next` to select one plan. On a human gate, stop before opening further implementation context. Read the workflow reference only for the selected action. Use a fresh reviewer session and `handoff` for targeted review. For an evaluated product run, use `bundle APP APP_REV SKILL_APP SKILL_REV ABSENT_DIR` to project the two committed trees into a new directory outside the engineering workspace. Inspect the target tree for secrets or embedded answer keys before bundling. Launch the evaluated session in a separate restricted environment where the engineering workspace and reviewer directories are unavailable. Exclude repository governance, root README, previous reports, evaluator expectations, and this state. Keep fixtures or golden data required by the evaluator in the reviewer workspace. When the environment cannot provide independent context, record BLOCKED instead of approving the executor's own implementation.
+
+## Commands
+
+All examples use `python3 -B engineering/harness.py` followed by the command. Preparation and status checks need no milestone authorization. Mutation commands record decisions made by authorized people and sessions. The CLI cannot authenticate a human statement or a role label. The acting agent must verify those facts from the current explicit approval or reliable recorded evidence.
+
+| Action | Command and input |
+|---|---|
+| Find the next action or check state | `next`, `check` |
+| Record a real approval | `approve M1 start --reference RECORD --scope DESCRIPTION`. For a correction use gate `correction`. For release use gate `release --version vX.Y.Z`. Start and release bind to the actual candidate fingerprint. Keep sensitive details out of the shared state. |
+| Start authorized work | `start M1 /absolute/path/to/plan.json`. Include `executor`, `criteria` (criterion IDs from the reviewed acceptance plan), `checks` (mandatory check IDs), and `scope` (allowed repository-relative file or directory paths). Review the plan with the supplied authorization. |
+| Record a check | `run M1 --cwd . CHECK_ID /absolute/private/new.log -- executable arguments`. Use reviewed direct commands with synthetic and isolated test data. The log is created exclusively. Exit code, digest and candidate are recorded. Use a distinct check for each applicable suite, eval, or contract check. |
+| Submit work | `submit M1`. Creates the immutable candidate fingerprint for review. |
+| Review from a separate context | `handoff`, then `review M1 /absolute/path/to/review.json`. Provide `candidate`, `reviewer`, and `results` keyed by every criterion ID. Each result contains `status` and `evidence`. For FAIL or BLOCKED also supply `cause` and `acceptance`. |
+| Plan and apply an authorized correction | `correct M1` records the corrective milestone. `repair M1` counts one attempt and resumes implementation. Re-run checks and submit again. A later attempt can reuse the documented correction authorization while its scope still applies. Material changes require a new authorization. |
+| Record a pause or resolve a blocker | `wait M1 start\|release`, `block M1 REASON`, `unblock M1 RESOLUTION`. Resume the prior checkpoint only when the blocker has evidence of resolution. |
+| Check selected skill structures and relative links | `skills DIR [DIR ...]`. Add `--identical` for expected byte-identical copies. Run the official format validator for complete frontmatter validation. |
+| Check commit subjects | `commits BASE TIP`. Review the atomic diffs separately. |
+| Record the verified official local release | `release M1 vX.Y.Z`. The release manager creates the authorized commits and annotated tag separately. This command checks the version, tag, ancestry, candidate content, commit subjects and changelog, then records state. Record publication evidence separately if publication was authorized. |
+
+A candidate mutation invalidates stale validation and approvals. If validation or scope changes invalidate a submitted candidate, preserve the review context, use `resubmit M1 REASON` for a stale but still in-scope candidate, then rerun the checks. For an out-of-scope change, use `block` and seek authorization for a revised checkpoint. Corrective files append evidence for each distinct rejected candidate. The default cap is three repairs per criterion, 45 elapsed minutes from start, 20 check executions, and 900 seconds per check. Stop at those bounds, an external BLOCKED criterion, or loss of role separation. These limits bound the local CLI and automated checks. Model token use and session permissions remain controlled by the host and supervisor.
+
+Run the harness scenarios with `python3 -B -m unittest discover -s engineering -p 'test_*.py' -v`.
+
+## Bootstrap validation
+
+The controlled suite exercises next-milestone selection, unmet dependencies, resumable checkpoints, failed tests, independent review records, authorized correction and retry limits, release rejection and successful release recording, stale or tampered evidence, and an eval bundle without siblings or answer keys. The installed Codex app server listed all three repository skills. The live checkpoint still selects M1 and stops at its start approval.

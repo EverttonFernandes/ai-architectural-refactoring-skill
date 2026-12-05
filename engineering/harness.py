@@ -1,0 +1,512 @@
+#!/usr/bin/env python3
+"""Repository-local checkpoint and evidence gates. Requires Python 3.10+ and Git."""
+import argparse
+import datetime as dt
+import fcntl
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+import tempfile
+
+ROOT = Path(__file__).resolve().parent.parent
+STATE = ROOT / "engineering/state.json"
+DONE = {"APPROVED", "RELEASED"}
+STATUSES = DONE | {
+    "PENDING", "IN_PROGRESS", "VALIDATING", "REJECTED", "FIX_REQUIRED",
+    "BLOCKED", "WAITING_HUMAN_APPROVAL",
+}
+RESULTS = {"PASS", "FAIL", "BLOCKED"}
+SEMVER = re.compile(r"v(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)")
+COMMIT = re.compile(
+    r"(feat|fix|refactor|docs|test|chore|build|ci|perf|style|revert)\([a-z0-9-]+\): \S.*"
+)
+
+
+def require(condition, message):
+    if not condition:
+        raise ValueError(message)
+
+
+def git(*args):
+    return subprocess.check_output(["git", *args], cwd=ROOT, stderr=subprocess.PIPE).decode().strip()
+
+
+def sha(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def read(path):
+    return json.loads(Path(path).read_text())
+
+
+def write(path, data):
+    with tempfile.NamedTemporaryFile(mode="w", dir=path.parent, delete=False) as temp:
+        json.dump(data, temp, indent=2, ensure_ascii=False)
+        temp.write("\n")
+        temp.flush()
+        os.fsync(temp.fileno())
+    os.replace(temp.name, path)
+
+
+def clock():
+    return dt.datetime.now(dt.timezone.utc)
+
+
+def scope_path(value):
+    path = Path(value)
+    require(value and not path.is_absolute() and ".." not in path.parts and path.parts,
+            f"Expected a repository path: {value}")
+    require((ROOT / path).resolve().is_relative_to(ROOT) and ".git" not in path.parts,
+            f"Path outside scope: {value}")
+    return path
+
+
+def snapshot():
+    paths = git("diff", "--no-renames", "--name-only", "-z", "HEAD").split("\0")
+    paths += git("diff", "--cached", "--no-renames", "--name-only", "-z", "HEAD").split("\0")
+    paths += git("ls-files", "--others", "--exclude-standard", "-z").split("\0")
+    entries = {}
+    for name in sorted(set(paths) - {"", "engineering/state.json"}):
+        path = ROOT / name
+        if path.is_symlink():
+            entries[name] = "symlink:" + os.readlink(path)
+        elif path.is_file():
+            entries[name] = f"{path.stat().st_mode & 0o111}:{sha(path.read_bytes())}"
+        elif path.is_dir():
+            entries[name] = "directory"
+        else:
+            entries[name] = "deleted"
+    return {"head": git("rev-parse", "HEAD"), "paths": entries}
+
+
+def fingerprint():
+    return sha(json.dumps(snapshot(), sort_keys=True).encode())
+
+
+def current(state):
+    return next(((key, milestone) for key, milestone in state["milestones"].items()
+                 if milestone["status"] != "RELEASED"), (None, None))
+
+
+def validate(state):
+    require(state["schema"] == 1, "Unsupported state schema")
+    require(set(state["limits"]) == {
+        "max_attempts_per_failure", "max_minutes_per_run",
+        "max_seconds_per_check", "max_checks_per_run",
+    } and all(type(v) is int and v > 0 for v in state["limits"].values()),
+            "Invalid limits")
+    require(state["limits"]["max_attempts_per_failure"] <= 3, "Specification limits retries to 3")
+    items = state["milestones"]
+    require(list(items) == [f"M{i}" for i in range(7)], "Invalid milestone order")
+    ids = set(re.findall(r"^\| (R\d{2}) \|", (ROOT / "specs/spec.md").read_text(), re.M))
+    previous_version = None
+    for i, (key, item) in enumerate(items.items()):
+        require(item["status"] in STATUSES, f"{key}: invalid status")
+        require(item["plan"] == f"specs/milestones/milestone-{i}.md"
+                and (ROOT / item["plan"]).is_file(), f"{key}: plan missing")
+        require(item["depends_on"] == ([f"M{i-1}"] if i else []), f"{key}: invalid dependencies")
+        require(item["requirements"] and set(item["requirements"]) <= ids, f"{key}: invalid requirements")
+        if item["status"] in DONE:
+            require(item["verdict"] == "APPROVED" and item.get("evidence"), f"{key}: missing verdict or evidence")
+        if item["status"] == "RELEASED":
+            require(all(items[dep]["status"] == "RELEASED" for dep in item["depends_on"]),
+                    f"{key}: unreleased dependency")
+            release = item["release"]
+            version = release["version"]
+            require(SEMVER.fullmatch(version) and git("cat-file", "-t", f"refs/tags/{version}") == "tag"
+                    and git("rev-parse", f"refs/tags/{version}^{{}}") == release["commit"],
+                    f"{key}: release disagrees with annotated tag")
+            version_parts = tuple(map(int, version[1:].split(".")))
+            require(previous_version is None or version_parts > previous_version, f"{key}: version must increase")
+            previous_version = version_parts
+            git("merge-base", "--is-ancestor", release["commit"], "HEAD")
+            for source in item["evidence"]:
+                require(git("cat-file", "-t", f"{release['commit']}:{scope_path(source)}") == "blob",
+                        f"{key}: evidence missing from release")
+
+
+def next_action(state):
+    key, item = current(state)
+    if not key:
+        return {"action": "done"}
+    status = item["status"]
+    gates = {"PENDING": "start", "APPROVED": "release",
+             "WAITING_HUMAN_APPROVAL": item.get("waiting")}
+    gate = gates.get(status)
+    approval = item["approvals"].get(gate)
+    if approval and gate == "release" and approval["binding"] != fingerprint():
+        approval = None
+    if approval and gate == "start" and approval["binding"] != fingerprint():
+        approval = None
+    if gate and not approval:
+        return {"milestone": key, "status": status, "action": "request-human-approval", "gate": gate}
+    actions = {"PENDING": "start", "IN_PROGRESS": "resume", "VALIDATING": "independent-review",
+               "REJECTED": "plan-correction", "FIX_REQUIRED": "repair", "BLOCKED": "resolve-blocker",
+               "WAITING_HUMAN_APPROVAL": "start" if gate == "start" else "release",
+               "APPROVED": "release"}
+    action = actions[status]
+    if status == "VALIDATING" and item["candidate"] != fingerprint():
+        action = "revalidate"
+    context = [item["plan"]]
+    if action == "independent-review":
+        context.append(".agents/skills/milestone-judge/SKILL.md")
+    if action == "release":
+        context.append(".agents/skills/release-manager/SKILL.md")
+    if action == "repair":
+        context.append(item["correction"])
+    return {"milestone": key, "status": status, "action": action, "context": context,
+            "requirements": item["requirements"], "blocker": item.get("blocker")}
+
+
+def check_scope(item, current_snapshot):
+    baseline = item["checkpoint"]
+    require(baseline["head"] == current_snapshot["head"], "HEAD changed since start")
+    for path in baseline["paths"].keys() | current_snapshot["paths"].keys():
+        if baseline["paths"].get(path) == current_snapshot["paths"].get(path):
+            continue
+        if path == item.get("correction"):
+            continue
+        require(any(Path(path).is_relative_to(Path(prefix)) for prefix in item["scope"]),
+                f"Change outside approved scope: {path}")
+
+
+def validation_ready(item):
+    require(item.get("candidate") == fingerprint(), "Candidate changed; revalidate")
+    require(all(item["checks"].get(key, {}).get("status") == "PASS"
+                and item["checks"][key]["snapshot"] == item["candidate"]
+                for key in item["required_checks"]), "Mandatory checks failed, missing, or stale")
+    for key in item["required_checks"]:
+        evidence = item["checks"][key]
+        artifact = Path(evidence["output"])
+        require(artifact.is_file() and sha(artifact.read_bytes()) == evidence["sha256"],
+                f"Validation artifact missing or changed: {key}")
+
+
+def elapsed(item):
+    return (clock() - dt.datetime.fromisoformat(item["started"])).total_seconds()
+
+
+def make_bundle(args):
+    projects = {"code-smells-project", "ecommerce-api-legacy", "task-manager-api"}
+    require(args.project in projects and args.skill_project in projects, "Use the target and skill project roots")
+    destination = Path(args.destination)
+    require(destination.is_absolute() and not destination.resolve().is_relative_to(ROOT)
+            and not destination.exists(), "Use a new destination outside the engineering workspace")
+    blocked = {"evals", "reports", "engineering", "specs", "node_modules", "__pycache__", ".git"}
+    skill_root = Path(".agents/skills/refactor-arch")
+    files = {}
+    for revision, prefix, is_skill in (
+        (args.source, Path(args.project), False),
+        (args.skill, Path(args.skill_project) / skill_root, True),
+    ):
+        commit = git("rev-parse", "--verify", f"{revision}^{{commit}}")
+        listing = git("ls-tree", "-rz", commit, "--", prefix.as_posix()).split("\0")
+        for entry in filter(None, listing):
+            metadata, path = entry.split("\t", 1)
+            mode, kind, oid = metadata.split()
+            relative = Path(path).relative_to(prefix)
+            if blocked.intersection(relative.parts) or ".agents" in relative.parts:
+                continue
+            require(kind == "blob" and mode in {"100644", "100755"}, f"Unsupported input path: {path}")
+            output = skill_root / relative if is_skill else relative
+            require(output not in files, f"Duplicate input path: {output}")
+            files[output] = (mode, oid)
+    require(skill_root / "SKILL.md" in files and any(not p.is_relative_to(skill_root) for p in files),
+            "Bundle requires committed application and product skill contents")
+    destination.mkdir()
+    for path, (mode, oid) in files.items():
+        target = destination / path
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(subprocess.check_output(["git", "cat-file", "blob", oid], cwd=ROOT))
+        target.chmod(int(mode, 8) & 0o777)
+    return {"destination": str(destination), "files": len(files)}
+
+
+def check_skills(paths, identical):
+    inventories = []
+    for name in paths:
+        folder = ROOT / scope_path(name)
+        skill = folder / "SKILL.md"
+        content = skill.read_text()
+        match = re.match(r"\A---\n(.+?)\n---\n", content, re.S)
+        require(match is not None and len(content.splitlines()) <= 500, f"Invalid skill header: {skill}")
+        metadata = match[1]
+        require(re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", folder.name) and len(folder.name) <= 64,
+                f"Invalid skill name: {folder.name}")
+        require(re.search(rf"^name: {re.escape(folder.name)}$", metadata, re.M), f"Name mismatch: {skill}")
+        description = re.search(r"^description:[ \t]*([^\n]+)", metadata, re.M)
+        require(description and 0 < len(description[1].strip()) <= 1024, f"Invalid description: {skill}")
+        inventory = {}
+        for file in folder.rglob("*"):
+            require(not file.is_symlink(), f"Unexpected symlink: {file}")
+            if not file.is_file():
+                continue
+            inventory[file.relative_to(folder).as_posix()] = sha(file.read_bytes())
+            if file.suffix == ".md":
+                for link in re.findall(r"\]\(([^)\s]+)\)", file.read_text()):
+                    target = link.split("#", 1)[0]
+                    if not target or re.match(r"[a-z]+://", target):
+                        continue
+                    resolved = (file.parent / target).resolve()
+                    require(resolved.is_relative_to(folder) and resolved.exists(), f"Broken skill link: {file}: {link}")
+        inventories.append(inventory)
+    if identical:
+        require(len(inventories) > 1 and all(value == inventories[0] for value in inventories),
+                "Skill copies differ")
+    return {"skills_checked": len(inventories), "identical": identical}
+
+
+def handle(state, args):
+    key, item = current(state)
+    command = args.command
+    if command == "next":
+        return next_action(state)
+    if command == "check":
+        if item and item["status"] == "APPROVED":
+            validation_ready(item)
+        return {"valid": True, "next": next_action(state)}
+    if command == "bundle":
+        return make_bundle(args)
+    if command == "skills":
+        return check_skills(args.paths, args.identical)
+    if command == "commits":
+        git("merge-base", "--is-ancestor", args.base, args.tip)
+        subjects = git("log", "--format=%s", f"{args.base}..{args.tip}").splitlines()
+        require(subjects and all(COMMIT.fullmatch(x) for x in subjects), "Invalid Conventional Commits range")
+        return {"commits": subjects}
+    require(item is not None and key == getattr(args, "milestone", key), "Only the next eligible milestone can change")
+    status = item["status"]
+    if command == "approve":
+        require(bool(args.reference.strip() and args.scope.strip()), "Human reference and scope are required")
+        expected = {"start": {"PENDING", "WAITING_HUMAN_APPROVAL"},
+                    "correction": {"REJECTED", "FIX_REQUIRED"},
+                    "release": {"APPROVED", "WAITING_HUMAN_APPROVAL"}}
+        require(status in expected[args.gate], "Gate is not eligible")
+        if args.gate == "release":
+            require(item.get("verdict") == "APPROVED", "Missing independent approval")
+            validation_ready(item)
+            require(SEMVER.fullmatch(args.version or ""), "Bind release approval to a version")
+        item["approvals"][args.gate] = {"reference": args.reference, "scope": args.scope,
+                                        "binding": fingerprint(), "time": clock().isoformat(), "version": args.version}
+    elif command == "start":
+        plan = read(args.plan)
+        require(status in {"PENDING", "WAITING_HUMAN_APPROVAL"} and "start" in item["approvals"]
+                and item["approvals"]["start"]["binding"] == fingerprint(),
+                "Explicit start approval for this snapshot required")
+        for name in ("criteria", "checks", "scope"):
+            values = plan[name]
+            require(isinstance(values, list) and all(isinstance(v, str) and v.strip() for v in values)
+                    and len(values) == len(set(values)), f"Invalid {name}")
+        require(plan["criteria"] and plan["scope"] and plan["executor"].strip(), "Incomplete work plan")
+        require(all(state["milestones"][dep]["status"] == "RELEASED" for dep in item["depends_on"]),
+                "Dependencies are not released")
+        paths = [scope_path(value).as_posix() for value in plan["scope"]]
+        require(all(not Path("engineering/state.json").is_relative_to(Path(path))
+                    and not Path(item["plan"]).is_relative_to(Path(path)) for path in paths),
+                "Keep the state and acceptance plan outside the implementation scope")
+        item.update(status="IN_PROGRESS", started=clock().isoformat(), checkpoint=snapshot(),
+                    scope=paths, criteria=plan["criteria"], required_checks=plan["checks"],
+                    executor=plan["executor"], checks={}, checks_run=0)
+    elif command == "run":
+        require(status == "IN_PROGRESS" and args.id in item["required_checks"], "Check is not in the active plan")
+        limits = state["limits"]
+        require(item["checks_run"] < limits["max_checks_per_run"], "Validation check budget exhausted")
+        remaining = limits["max_minutes_per_run"] * 60 - elapsed(item)
+        require(remaining > 0, "Execution time budget exhausted")
+        check_scope(item, snapshot())
+        argv = args.argv
+        require(bool(argv and argv[0] != "--"), "A reviewed argument vector is required")
+        output_file = Path(args.output)
+        require(output_file.is_absolute() and not output_file.resolve().is_relative_to(ROOT),
+                "Keep raw check output in a separate evidence directory")
+        before = fingerprint()
+        item["checks_run"] += 1
+        with output_file.open("xb") as output:
+            try:
+                result = subprocess.run(argv, cwd=(ROOT / scope_path(args.cwd)) if args.cwd != "." else ROOT,
+                                        stdout=output, stderr=subprocess.STDOUT,
+                                        timeout=min(remaining, limits["max_seconds_per_check"]))
+                code = result.returncode
+            except (subprocess.TimeoutExpired, OSError):
+                code = None
+        after = fingerprint()
+        result = {"status": "BLOCKED" if code is None or before != after else "PASS" if code == 0 else "FAIL",
+                  "exit_code": code, "snapshot": after, "command": argv,
+                  "output": str(output_file), "sha256": sha(output_file.read_bytes())}
+        item["checks"][args.id] = result
+        item["history"].append({"check": args.id, **result})
+        return result
+    elif command == "submit":
+        require(status == "IN_PROGRESS", "No implementation to submit")
+        require(elapsed(item) < state["limits"]["max_minutes_per_run"], "Execution time budget exhausted")
+        check_scope(item, snapshot())
+        item.update(candidate=fingerprint(), reviewed_snapshot=snapshot(), status="VALIDATING")
+    elif command == "handoff":
+        require(status == "VALIDATING", "No candidate awaiting review")
+        return {field: item[field] for field in
+                ("plan", "requirements", "criteria", "candidate", "scope", "checks", "required_checks")}
+    elif command == "review":
+        report = read(args.report)
+        require(status == "VALIDATING" and report["candidate"] == item["candidate"] == fingerprint(),
+                "Review must match the submitted candidate")
+        require(report["reviewer"].strip() and report["reviewer"] != item["executor"],
+                "Executor cannot review its own work")
+        results = report["results"]
+        require(set(results) == set(item["criteria"]), "Review must cover every criterion")
+        for entry in results.values():
+            require(entry["status"] in RESULTS and entry["evidence"].strip(), "Missing criterion evidence")
+            if entry["status"] != "PASS":
+                require(entry["cause"].strip() and entry["acceptance"].strip(), "Missing corrective criterion")
+        approved = all(entry["status"] == "PASS" for entry in results.values())
+        if approved:
+            validation_ready(item)
+        item["history"].append({"review": report})
+        item.update(status="APPROVED" if approved else "REJECTED",
+                    verdict="APPROVED" if approved else "REJECTED")
+        if approved:
+            item["evidence"] = [item["plan"], "engineering/state.json"]
+    elif command == "correct":
+        require(status in {"REJECTED", "FIX_REQUIRED"} and "correction" in item["approvals"],
+                "Authorized rejected candidate required")
+        require(elapsed(item) < state["limits"]["max_minutes_per_run"], "Correction time budget exhausted")
+        review = next(event["review"] for event in reversed(item["history"]) if "review" in event)
+        failures = {criterion: result for criterion, result in review["results"].items()
+                    if result["status"] != "PASS"}
+        require(all(result["status"] == "FAIL" for result in failures.values()), "Resolve external blockers first")
+        require(all(item["attempts"].get(criterion, 0) < state["limits"]["max_attempts_per_failure"]
+                    for criterion in failures), "Correction attempt budget exhausted")
+        path = ROOT / f"specs/milestones/milestone-fix-{key[1:]}.md"
+        body = f"\n## Candidate {review['candidate']}\n\n"
+        for criterion, result in failures.items():
+            body += (f"- **{criterion}**\n  - Evidence: {result['evidence']}\n"
+                     f"  - Cause: {result['cause']}\n  - Acceptance: {result['acceptance']}\n")
+        if not path.exists():
+            path.write_text(f"# Correction for {key}\n")
+        if body not in path.read_text():
+            with path.open("a") as handle:
+                handle.write(body)
+        item.update(status="FIX_REQUIRED", correction=path.relative_to(ROOT).as_posix())
+    elif command == "repair":
+        require(status == "FIX_REQUIRED" and "correction" in item["approvals"], "No authorized repair")
+        require(elapsed(item) < state["limits"]["max_minutes_per_run"], "Correction time budget exhausted")
+        review = next(event["review"] for event in reversed(item["history"]) if "review" in event)
+        for criterion, result in review["results"].items():
+            if result["status"] != "PASS":
+                item["attempts"][criterion] = item["attempts"].get(criterion, 0) + 1
+        item.update(status="IN_PROGRESS", checks={})
+    elif command == "release":
+        approval = item["approvals"].get("release")
+        require(status in {"APPROVED", "WAITING_HUMAN_APPROVAL"} and approval
+                and approval["binding"] == item["candidate"] and approval.get("version") == args.version,
+                "Explicit release approval for this candidate and version required")
+        require(SEMVER.fullmatch(args.version), "Invalid version")
+        head = git("rev-parse", "HEAD")
+        require(git("cat-file", "-t", f"refs/tags/{args.version}") == "tag"
+                and git("rev-parse", f"refs/tags/{args.version}^{{}}") == head,
+                "Annotated tag must target the release commit")
+        base = item["reviewed_snapshot"]["head"]
+        git("merge-base", "--is-ancestor", base, head)
+        subjects = git("log", "--format=%s", f"{base}..{head}").splitlines()
+        require(subjects and all(COMMIT.fullmatch(x) for x in subjects), "Invalid Conventional Commits range")
+        require(re.search(rf"^## \[({re.escape(args.version[1:])})\] - \d{{4}}-\d{{2}}-\d{{2}}$",
+                          git("show", "HEAD:CHANGELOG.md"), re.M), "Missing dated changelog entry")
+        changed = set(git("diff", "--name-only", "-z", base, head).split("\0")) - {""}
+        bookkeeping = {"CHANGELOG.md", "engineering/state.json"}
+        reviewed = item["reviewed_snapshot"]["paths"]
+        baseline = item["checkpoint"]["paths"]
+        work = {path for path in reviewed.keys() | baseline.keys() if reviewed.get(path) != baseline.get(path)}
+        require(changed - bookkeeping <= work, "Release contains unreviewed paths")
+        for path in work - bookkeeping:
+            mode = git("ls-tree", "HEAD", "--", path).split()
+            entry = "deleted"
+            if mode:
+                require(mode[0] in {"100644", "100755"}, f"Unsupported release mode: {path}")
+                content = subprocess.check_output(["git", "show", f"HEAD:{path}"], cwd=ROOT)
+                entry = f"{73 if mode[0] == '100755' else 0}:{sha(content)}"
+            require(entry == reviewed.get(path, "deleted"), f"Release differs from review: {path}")
+        require(not snapshot()["paths"], "Release has pending worktree changes")
+        item.update(status="RELEASED", release={"version": args.version, "commit": head})
+    elif command == "resubmit":
+        require(status == "VALIDATING" and fingerprint() != item["candidate"], "No stale candidate")
+        check_scope(item, snapshot())
+        item["history"].append({"invalidated": item["candidate"], "reason": args.reason})
+        item.update(status="IN_PROGRESS", checks={})
+    elif command == "wait":
+        require((args.gate == "start" and status == "PENDING")
+                or (args.gate == "release" and status == "APPROVED"), "Unexpected gate")
+        item.update(status="WAITING_HUMAN_APPROVAL", waiting=args.gate)
+    elif command == "block":
+        require(status not in DONE, "Cannot block completed work")
+        item.update(status="BLOCKED", blocker=args.reason, resume_status=status)
+    elif command == "unblock":
+        require(status == "BLOCKED", "Milestone is not blocked")
+        item.update(status=item.pop("resume_status"))
+        item["history"].append({"blocker": item.pop("blocker"), "resolution": args.reason})
+    return next_action(state)
+
+
+def parser():
+    root = argparse.ArgumentParser()
+    commands = root.add_subparsers(dest="command", required=True)
+    for name in ("next", "check", "handoff", "bundle", "skills", "commits", "approve", "start", "run",
+                 "submit", "review", "correct", "repair", "wait", "block", "unblock", "resubmit", "release"):
+        cmd = commands.add_parser(name)
+        if name in {"next", "check", "handoff"}:
+            continue
+        if name == "skills":
+            cmd.add_argument("paths", nargs="+")
+            cmd.add_argument("--identical", action="store_true")
+            continue
+        if name == "bundle":
+            for argument in ("project", "source", "skill_project", "skill", "destination"):
+                cmd.add_argument(argument)
+            continue
+        if name == "commits":
+            cmd.add_argument("base")
+            cmd.add_argument("tip")
+            continue
+        cmd.add_argument("milestone")
+        if name == "approve":
+            cmd.add_argument("gate", choices=("start", "correction", "release"))
+            cmd.add_argument("--reference", required=True)
+            cmd.add_argument("--scope", required=True)
+            cmd.add_argument("--version")
+        if name in {"start", "review", "release"}:
+            cmd.add_argument({"start": "plan", "review": "report", "release": "version"}[name])
+        if name == "wait":
+            cmd.add_argument("gate", choices=("start", "release"))
+        if name in {"block", "unblock", "resubmit"}:
+            cmd.add_argument("reason")
+        if name == "run":
+            cmd.add_argument("id")
+            cmd.add_argument("output")
+            cmd.add_argument("--cwd", default=".")
+            cmd.add_argument("argv", nargs="+")
+    return root
+
+
+def main():
+    args = parser().parse_args()
+    try:
+        lock = Path(git("rev-parse", "--absolute-git-dir")) / "engineering-harness.lock"
+        with lock.open("a") as handle_lock:
+            fcntl.flock(handle_lock, fcntl.LOCK_EX)
+            state = read(STATE)
+            validate(state)
+            before = json.dumps(state, sort_keys=True)
+            result = handle(state, args)
+            validate(state)
+            if json.dumps(state, sort_keys=True) != before:
+                write(STATE, state)
+        print(json.dumps(result, indent=2, ensure_ascii=False))
+        return 1 if args.command == "run" and result["status"] != "PASS" else 0
+    except (ValueError, KeyError, TypeError, OSError, subprocess.CalledProcessError) as error:
+        print(json.dumps({"blocked": str(error)}, ensure_ascii=False))
+        return 2
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

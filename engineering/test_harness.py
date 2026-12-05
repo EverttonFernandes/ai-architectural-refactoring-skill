@@ -1,0 +1,179 @@
+"""Controlled scenarios. All writes and Git operations use disposable fixtures."""
+import json
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+
+ENGINEERING = Path(__file__).resolve().parent
+
+
+class HarnessTest(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.sandbox = Path(self.temp.name)
+        self.root = self.sandbox / "workspace"
+        self.root.mkdir()
+        self.git("init", "-q")
+        self.git("config", "user.name", "Harness Fixture")
+        self.git("config", "user.email", "fixture@example.invalid")
+        shutil.copytree(ENGINEERING.parent / "specs", self.root / "specs")
+        (self.root / "engineering").mkdir()
+        self.script = self.root / "engineering/harness.py"
+        shutil.copyfile(ENGINEERING / "harness.py", self.script)
+        (self.root / "README.md").write_text("fixture\n")
+        self.git("add", ".")
+        self.git("commit", "-qm", "docs(foundation): criar cenário isolado")
+        self.git("tag", "-a", "v1.0.0", "-m", "fixture")
+        self.state = self.root / "engineering/state.json"
+        data = json.loads((ENGINEERING / "state.json").read_text())
+        data["milestones"]["M0"]["release"]["commit"] = self.git("rev-parse", "HEAD")
+        self.state.write_text(json.dumps(data))
+        self.plan = self.sandbox / "plan.json"
+        self.plan.write_text(json.dumps({"executor": "executor", "criteria": ["criterion"],
+                                         "checks": ["check"], "scope": ["README.md"]}))
+
+    def git(self, *args):
+        return subprocess.check_output(["git", *args], cwd=self.root, text=True).strip()
+
+    def cli(self, *args, code=0):
+        result = subprocess.run([sys.executable, "-B", self.script, *map(str, args)],
+                                cwd=self.root, text=True, capture_output=True)
+        self.assertEqual(result.returncode, code, result.stdout + result.stderr)
+        return json.loads(result.stdout)
+
+    def approval(self, gate, *args, code=0):
+        return self.cli("approve", "M1", gate, "--reference", "human fixture",
+                        "--scope", "fixture scope", *args, code=code)
+
+    def start(self):
+        self.approval("start")
+        self.cli("start", "M1", self.plan)
+
+    def check(self, name, exit_code=0):
+        return self.cli("run", "M1", "check", self.sandbox / name, "--",
+                        sys.executable, "-c", f"print('fixture evidence'); raise SystemExit({exit_code})",
+                        code=int(bool(exit_code)))
+
+    def review(self, result, reviewer="judge", code=0):
+        handoff = self.cli("handoff")
+        report = self.sandbox / "review.json"
+        report.write_text(json.dumps({"candidate": handoff["candidate"], "reviewer": reviewer,
+                                      "results": {"criterion": {"status": result, "evidence": "fixture evidence",
+                                                                "cause": "fixture failure", "acceptance": "check passes"}}}))
+        return self.cli("review", "M1", report, code=code)
+
+    def test_eligibility_dependencies_and_approval(self):
+        result = self.cli("next")
+        self.assertEqual((result["milestone"], result["action"], result["gate"]),
+                         ("M1", "request-human-approval", "start"))
+        self.cli("start", "M2", self.plan, code=2)
+        self.cli("start", "M1", self.plan, code=2)
+        self.assertNotIn("context", result)
+
+    def test_resume_after_interruption(self):
+        self.start()
+        self.check("before")
+        self.assertEqual(self.cli("next")["action"], "resume")
+        self.cli("submit", "M1")
+        self.assertEqual(self.cli("next")["action"], "independent-review")
+        self.assertEqual(self.cli("handoff")["checks"]["check"]["exit_code"], 0)
+
+    def test_failed_check_cannot_be_approved_or_released(self):
+        self.start()
+        self.check("failed", 1)
+        self.cli("submit", "M1")
+        self.review("PASS", code=2)
+        self.approval("release", "--version", "v1.1.0", code=2)
+        self.cli("release", "M1", "v1.1.0", code=2)
+
+    def test_separation_and_selective_context(self):
+        self.start()
+        context = self.cli("next")["context"]
+        self.assertEqual(context, ["specs/milestones/milestone-1.md"])
+        self.check("passed")
+        self.cli("submit", "M1")
+        handoff = self.cli("handoff")
+        self.assertNotIn("executor", handoff)
+        self.assertNotIn("history", handoff)
+        self.assertNotIn("gabarito", json.dumps(handoff))
+        self.review("PASS", reviewer="executor", code=2)
+        self.review("PASS")
+        self.assertEqual(self.cli("next")["gate"], "release")
+
+    def test_correction_and_bounded_retries(self):
+        self.start()
+        correction = self.root / "specs/milestones/milestone-fix-1.md"
+        for attempt in range(4):
+            self.check(f"failure-{attempt}", 1)
+            self.cli("submit", "M1")
+            self.review("FAIL")
+            if attempt == 0:
+                self.cli("correct", "M1", code=2)
+                self.approval("correction")
+            if attempt == 3:
+                self.assertIn("budget", self.cli("correct", "M1", code=2)["blocked"])
+                break
+            self.cli("correct", "M1")
+            self.assertIn("Acceptance: check passes", correction.read_text())
+            self.cli("repair", "M1")
+        state = json.loads(self.state.read_text())
+        self.assertEqual(state["milestones"]["M1"]["attempts"]["criterion"], 3)
+
+    def test_candidate_change_and_scope_guard(self):
+        self.start()
+        self.check("passed")
+        self.cli("submit", "M1")
+        (self.root / "README.md").write_text("changed\n")
+        self.assertEqual(self.cli("next")["action"], "revalidate")
+        self.review("PASS", code=2)
+        self.cli("resubmit", "M1", "new in-scope edit")
+        (self.root / "unexpected.txt").write_text("outside scope\n")
+        self.assertIn("outside approved scope", self.cli("submit", "M1", code=2)["blocked"])
+
+    def test_evidence_tampering_blocks_approval(self):
+        self.start()
+        self.check("passed")
+        self.cli("submit", "M1")
+        (self.sandbox / "passed").write_text("fabricated evidence\n")
+        self.assertIn("artifact", self.review("PASS", code=2)["blocked"])
+
+    def test_approved_release_advances_next_milestone(self):
+        self.start()
+        (self.root / "README.md").write_text("reviewed candidate\n")
+        self.check("passed")
+        self.cli("submit", "M1")
+        self.review("PASS")
+        self.approval("release", "--version", "v1.1.0")
+        (self.root / "CHANGELOG.md").write_text("# Changelog\n\n## [1.1.0] - 2026-12-05\n")
+        self.git("add", "README.md", "CHANGELOG.md", "engineering/state.json")
+        self.git("commit", "-qm", "docs(foundation): registrar cenário revisado")
+        self.git("tag", "-a", "v1.1.0", "-m", "fixture")
+        result = self.cli("release", "M1", "v1.1.0")
+        self.assertEqual((result["milestone"], result["gate"]), ("M2", "start"))
+
+    def test_eval_bundle_excludes_answer_keys_and_siblings(self):
+        paths = ("code-smells-project/app.txt", "code-smells-project/evals/answers.json",
+                 "ecommerce-api-legacy/other.txt", "evals/answers.json",
+                 "code-smells-project/.agents/skills/refactor-arch/SKILL.md")
+        for name in paths:
+            file = self.root / name
+            file.parent.mkdir(parents=True, exist_ok=True)
+            file.write_text("synthetic fixture\n")
+        self.git("add", *paths)
+        self.git("commit", "-qm", "test(evals): gerar entradas sintéticas")
+        destination = self.sandbox / "bundle"
+        self.cli("bundle", "code-smells-project", "HEAD", "code-smells-project", "HEAD", destination)
+        actual = {f.relative_to(destination).as_posix() for f in destination.rglob("*") if f.is_file()}
+        self.assertEqual(actual, {"app.txt", ".agents/skills/refactor-arch/SKILL.md"})
+
+    def test_state_requires_existing_annotated_tag(self):
+        self.git("tag", "-d", "v1.0.0")
+        self.cli("check", code=2)
+
+
+if __name__ == "__main__":
+    unittest.main()

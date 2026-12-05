@@ -4,6 +4,10 @@ As mudanças relevantes do projeto são registradas neste arquivo. O formato seg
 
 ## [Unreleased]
 
+### Added
+
+- Harness de engenharia com retomada por checkpoint, julgamento separado e gates de execução e release.
+
 ## [1.0.0] - 2026-12-05
 
 ### Added
