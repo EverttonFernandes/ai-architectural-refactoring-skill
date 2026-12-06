@@ -394,7 +394,7 @@
         "R17",
         "R18"
       ],
-      "status": "WAITING_HUMAN_APPROVAL",
+      "status": "RELEASED",
       "attempts": {},
       "approvals": {
         "start": {
@@ -686,7 +686,11 @@
         "specs/milestones/milestone-2.md",
         "engineering/state.json"
       ],
-      "waiting": "release"
+      "waiting": "release",
+      "release": {
+        "version": "v1.2.0",
+        "commit": "9d2bde89ab420a2a2da7ede86873bacf370c2b3d138165d79503649700b767fe"
+      }
     },
     "M3": {
       "plan": "specs/milestones/milestone-3.md",
