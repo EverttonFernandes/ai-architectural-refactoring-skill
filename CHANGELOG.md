@@ -4,6 +4,19 @@ As mudanças relevantes do projeto são registradas neste arquivo. O formato seg
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-06
+
+### Added
+
+- Skill canônica `refactor-arch` com análise de arquitetura, auditoria e refatoração MVC sujeita a aprovação humana.
+- Catálogo de 14 padrões, playbook com 14 transformações e suite de eval com fixtures isoladas.
+
+### Fixed
+
+- Persistência privada de evidências do harness por SHA-256, incluindo saídas parciais de checks interrompidos.
+- Contabilização de tempo ativo e recuperação de interrupções sem liberar a execução enquanto o worker anterior estiver ativo.
+- Isolamento das fixtures da suíte do harness em relação aos recibos de manutenção do checkpoint real.
+
 ## [1.1.0] - 2026-12-05
 
 ### Added
