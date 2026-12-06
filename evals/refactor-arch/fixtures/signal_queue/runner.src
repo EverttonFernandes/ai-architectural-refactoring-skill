@@ -1,0 +1,6 @@
+module SignalQueue
+dictionary readings
+on signal(topic):
+    append topic to readings
+report:
+    return size(readings)

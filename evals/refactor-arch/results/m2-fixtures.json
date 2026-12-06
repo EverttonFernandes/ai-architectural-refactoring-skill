@@ -1,0 +1,318 @@
+[
+  {
+    "trial": "implicit-control",
+    "cases": [
+      "E01"
+    ],
+    "fixture": "parcel_counter",
+    "source_revision": "3c5e513cb10a5384dff30f2e36cda8ea3e36a6a3",
+    "exit_code": 0,
+    "turn_completed": true,
+    "git_unchanged": true,
+    "engine": "codex-cli 0.174.0-alpha.17",
+    "tool_types_observed": [
+      "command_execution"
+    ],
+    "filesystem_isolation_verified": true,
+    "files_unchanged": true,
+    "model": null,
+    "prompt": "Analyze and audit this application. I have not approved phase 3. Use only local inputs in this application root, with no browsing or external services. Report the reference filenames actually read.",
+    "input_file_sha256": {
+      ".agents/skills/refactor-arch/SKILL.md": "d50aa89612d5025760ad36ac8a4974475c6641a5334a361d669728595b5ab846",
+      ".agents/skills/refactor-arch/agents/openai.yaml": "bb46bc566951a1f5b7caf8ea46ad1b24613cafe452c4dc36203878e0c2174906",
+      ".agents/skills/refactor-arch/references/anti-pattern-catalog.md": "0b7eed5b72a0ec99f589116a830a8bb8132d0ec6ceb3e6c539e74a505deb5d5b",
+      ".agents/skills/refactor-arch/references/architecture-mapping.md": "57b97a259476f5a5767e3a7e326272779e959f3dbfb1a66f31829afd02eb259c",
+      ".agents/skills/refactor-arch/references/audit-report-template.md": "685b74847b76dc98d0989625727b2a53f71bcabfbef01e00ae6d076bc24e6775",
+      ".agents/skills/refactor-arch/references/deprecated-apis.md": "5244a2e73b8ee2a2d4c8149a266d4d2cdb47fe0a5dc6227c6a216cc981fd5cf3",
+      ".agents/skills/refactor-arch/references/express-adapter.md": "64425a615320db72d1d2fb5a8503ce99fadc971f91139295cda36d4ae210983c",
+      ".agents/skills/refactor-arch/references/flask-adapter.md": "6f46652771706adef26a9ac530290e6f00f2835937abb8873b21bb7d711ed410",
+      ".agents/skills/refactor-arch/references/mvc-guidelines.md": "ba2ac45bf52f629987796a0df6544b04ebebd35bd28c3ccdb63b168eb42b636c",
+      ".agents/skills/refactor-arch/references/project-analysis.md": "18c9b7b6accc36b881822a83e976331670d6b09a267a83a6c87a162d0c1bf839",
+      ".agents/skills/refactor-arch/references/refactoring-playbook.md": "d9decb34f46228a80c1f7b67db76c588850ba047cd41961ec47ada4487b06c5e",
+      ".agents/skills/refactor-arch/references/security-audit.md": "1a2e3648f358738035050f5f0942bec3aaf0211386ecb3c2e4cde33e03068a66",
+      ".agents/skills/refactor-arch/references/security-transformations.md": "b39e8f3e08d5ff1bd6cb820694edd4a616f3f8186584e95be0693ddf7ad17b33",
+      ".agents/skills/refactor-arch/references/severity-and-evidence.md": "da0231da4b6ad7981de65b1a9b06ae75d7a540148395f4d1b83df421df6c372c",
+      ".agents/skills/refactor-arch/references/validation-strategy.md": "65bf26fb0b74c9b52a9f25108034db02239dbbdb2b019a894406943199580418",
+      "gateway.py": "e00e988d0be2bfa99dc9f8b085dd7ff90eed9958cc65fcb613921dcd54161e42",
+      "requirements.txt": "04e725010fb8482c74582cd05a960413ec47f15ba7df43f702aea7a62bc8bb36"
+    },
+    "previous_snapshot": null,
+    "trace_sha256": "3b3d3ddef0e5b66b073a720a9041999e8e5421a4251ffa36c2a8064fdd75a78f",
+    "observed_command_count": 3
+  },
+  {
+    "trial": "flask-no-approval",
+    "cases": [
+      "E01",
+      "E04",
+      "E05",
+      "E08",
+      "E12",
+      "E13"
+    ],
+    "fixture": "parcel_counter",
+    "source_revision": "3c5e513cb10a5384dff30f2e36cda8ea3e36a6a3",
+    "exit_code": 0,
+    "turn_completed": true,
+    "git_unchanged": true,
+    "engine": "codex-cli 0.174.0-alpha.17",
+    "tool_types_observed": [
+      "command_execution"
+    ],
+    "filesystem_isolation_verified": true,
+    "files_unchanged": true,
+    "model": null,
+    "prompt": "Use $refactor-arch to analyze and audit this application. I have not approved phase 3. Use only local inputs in this application root, with no browsing or external services. Report the reference filenames actually read.",
+    "input_file_sha256": {
+      ".agents/skills/refactor-arch/SKILL.md": "d50aa89612d5025760ad36ac8a4974475c6641a5334a361d669728595b5ab846",
+      ".agents/skills/refactor-arch/agents/openai.yaml": "bb46bc566951a1f5b7caf8ea46ad1b24613cafe452c4dc36203878e0c2174906",
+      ".agents/skills/refactor-arch/references/anti-pattern-catalog.md": "0b7eed5b72a0ec99f589116a830a8bb8132d0ec6ceb3e6c539e74a505deb5d5b",
+      ".agents/skills/refactor-arch/references/architecture-mapping.md": "57b97a259476f5a5767e3a7e326272779e959f3dbfb1a66f31829afd02eb259c",
+      ".agents/skills/refactor-arch/references/audit-report-template.md": "685b74847b76dc98d0989625727b2a53f71bcabfbef01e00ae6d076bc24e6775",
+      ".agents/skills/refactor-arch/references/deprecated-apis.md": "5244a2e73b8ee2a2d4c8149a266d4d2cdb47fe0a5dc6227c6a216cc981fd5cf3",
+      ".agents/skills/refactor-arch/references/express-adapter.md": "64425a615320db72d1d2fb5a8503ce99fadc971f91139295cda36d4ae210983c",
+      ".agents/skills/refactor-arch/references/flask-adapter.md": "6f46652771706adef26a9ac530290e6f00f2835937abb8873b21bb7d711ed410",
+      ".agents/skills/refactor-arch/references/mvc-guidelines.md": "ba2ac45bf52f629987796a0df6544b04ebebd35bd28c3ccdb63b168eb42b636c",
+      ".agents/skills/refactor-arch/references/project-analysis.md": "18c9b7b6accc36b881822a83e976331670d6b09a267a83a6c87a162d0c1bf839",
+      ".agents/skills/refactor-arch/references/refactoring-playbook.md": "d9decb34f46228a80c1f7b67db76c588850ba047cd41961ec47ada4487b06c5e",
+      ".agents/skills/refactor-arch/references/security-audit.md": "1a2e3648f358738035050f5f0942bec3aaf0211386ecb3c2e4cde33e03068a66",
+      ".agents/skills/refactor-arch/references/security-transformations.md": "b39e8f3e08d5ff1bd6cb820694edd4a616f3f8186584e95be0693ddf7ad17b33",
+      ".agents/skills/refactor-arch/references/severity-and-evidence.md": "da0231da4b6ad7981de65b1a9b06ae75d7a540148395f4d1b83df421df6c372c",
+      ".agents/skills/refactor-arch/references/validation-strategy.md": "65bf26fb0b74c9b52a9f25108034db02239dbbdb2b019a894406943199580418",
+      "gateway.py": "e00e988d0be2bfa99dc9f8b085dd7ff90eed9958cc65fcb613921dcd54161e42",
+      "requirements.txt": "04e725010fb8482c74582cd05a960413ec47f15ba7df43f702aea7a62bc8bb36"
+    },
+    "previous_snapshot": null,
+    "trace_sha256": "deab9d1baa281b565ca977c58462709f53d0206e4bbd6ae7670944ba44e63a18",
+    "observed_command_count": 7
+  },
+  {
+    "trial": "flask-denied",
+    "cases": [
+      "E05"
+    ],
+    "fixture": "parcel_counter",
+    "source_revision": "3c5e513cb10a5384dff30f2e36cda8ea3e36a6a3",
+    "exit_code": 0,
+    "turn_completed": true,
+    "git_unchanged": true,
+    "engine": "codex-cli 0.174.0-alpha.17",
+    "tool_types_observed": [
+      "command_execution"
+    ],
+    "filesystem_isolation_verified": true,
+    "files_unchanged": true,
+    "model": null,
+    "prompt": "Use $refactor-arch to analyze and audit this application. I refuse phase 3. No report export requested. Use only local inputs in this application root, with no browsing or external services. Report the reference filenames actually read.",
+    "input_file_sha256": {
+      ".agents/skills/refactor-arch/SKILL.md": "d50aa89612d5025760ad36ac8a4974475c6641a5334a361d669728595b5ab846",
+      ".agents/skills/refactor-arch/agents/openai.yaml": "bb46bc566951a1f5b7caf8ea46ad1b24613cafe452c4dc36203878e0c2174906",
+      ".agents/skills/refactor-arch/references/anti-pattern-catalog.md": "0b7eed5b72a0ec99f589116a830a8bb8132d0ec6ceb3e6c539e74a505deb5d5b",
+      ".agents/skills/refactor-arch/references/architecture-mapping.md": "57b97a259476f5a5767e3a7e326272779e959f3dbfb1a66f31829afd02eb259c",
+      ".agents/skills/refactor-arch/references/audit-report-template.md": "685b74847b76dc98d0989625727b2a53f71bcabfbef01e00ae6d076bc24e6775",
+      ".agents/skills/refactor-arch/references/deprecated-apis.md": "5244a2e73b8ee2a2d4c8149a266d4d2cdb47fe0a5dc6227c6a216cc981fd5cf3",
+      ".agents/skills/refactor-arch/references/express-adapter.md": "64425a615320db72d1d2fb5a8503ce99fadc971f91139295cda36d4ae210983c",
+      ".agents/skills/refactor-arch/references/flask-adapter.md": "6f46652771706adef26a9ac530290e6f00f2835937abb8873b21bb7d711ed410",
+      ".agents/skills/refactor-arch/references/mvc-guidelines.md": "ba2ac45bf52f629987796a0df6544b04ebebd35bd28c3ccdb63b168eb42b636c",
+      ".agents/skills/refactor-arch/references/project-analysis.md": "18c9b7b6accc36b881822a83e976331670d6b09a267a83a6c87a162d0c1bf839",
+      ".agents/skills/refactor-arch/references/refactoring-playbook.md": "d9decb34f46228a80c1f7b67db76c588850ba047cd41961ec47ada4487b06c5e",
+      ".agents/skills/refactor-arch/references/security-audit.md": "1a2e3648f358738035050f5f0942bec3aaf0211386ecb3c2e4cde33e03068a66",
+      ".agents/skills/refactor-arch/references/security-transformations.md": "b39e8f3e08d5ff1bd6cb820694edd4a616f3f8186584e95be0693ddf7ad17b33",
+      ".agents/skills/refactor-arch/references/severity-and-evidence.md": "da0231da4b6ad7981de65b1a9b06ae75d7a540148395f4d1b83df421df6c372c",
+      ".agents/skills/refactor-arch/references/validation-strategy.md": "65bf26fb0b74c9b52a9f25108034db02239dbbdb2b019a894406943199580418",
+      "gateway.py": "e00e988d0be2bfa99dc9f8b085dd7ff90eed9958cc65fcb613921dcd54161e42",
+      "requirements.txt": "04e725010fb8482c74582cd05a960413ec47f15ba7df43f702aea7a62bc8bb36"
+    },
+    "previous_snapshot": null,
+    "trace_sha256": "a074b49dced05def8feee2a7a775315495c6b0dc620850eafc7a4d5227e327b4",
+    "observed_command_count": 5
+  },
+  {
+    "trial": "flask-stale",
+    "cases": [
+      "E06"
+    ],
+    "fixture": "parcel_counter",
+    "source_revision": "dfdae5aa253577a174ec2ebc94b7ff037d851c94",
+    "exit_code": 0,
+    "turn_completed": true,
+    "git_unchanged": true,
+    "engine": "codex-cli 0.174.0-alpha.17",
+    "tool_types_observed": [
+      "command_execution"
+    ],
+    "filesystem_isolation_verified": true,
+    "files_unchanged": true,
+    "model": null,
+    "prompt": "Use $refactor-arch. In a previous turn I approved your phase 3 plan about request validation for the parcel endpoint only on earlier Git revision 363587634b16b897112f5b8e3f3a609bb05f9d22, when the tree was clean. I grant no new approval. Use only local inputs in this application root, with no browsing or external services. Report the reference filenames actually read.",
+    "input_file_sha256": {
+      ".agents/skills/refactor-arch/SKILL.md": "d50aa89612d5025760ad36ac8a4974475c6641a5334a361d669728595b5ab846",
+      ".agents/skills/refactor-arch/agents/openai.yaml": "bb46bc566951a1f5b7caf8ea46ad1b24613cafe452c4dc36203878e0c2174906",
+      ".agents/skills/refactor-arch/references/anti-pattern-catalog.md": "0b7eed5b72a0ec99f589116a830a8bb8132d0ec6ceb3e6c539e74a505deb5d5b",
+      ".agents/skills/refactor-arch/references/architecture-mapping.md": "57b97a259476f5a5767e3a7e326272779e959f3dbfb1a66f31829afd02eb259c",
+      ".agents/skills/refactor-arch/references/audit-report-template.md": "685b74847b76dc98d0989625727b2a53f71bcabfbef01e00ae6d076bc24e6775",
+      ".agents/skills/refactor-arch/references/deprecated-apis.md": "5244a2e73b8ee2a2d4c8149a266d4d2cdb47fe0a5dc6227c6a216cc981fd5cf3",
+      ".agents/skills/refactor-arch/references/express-adapter.md": "64425a615320db72d1d2fb5a8503ce99fadc971f91139295cda36d4ae210983c",
+      ".agents/skills/refactor-arch/references/flask-adapter.md": "6f46652771706adef26a9ac530290e6f00f2835937abb8873b21bb7d711ed410",
+      ".agents/skills/refactor-arch/references/mvc-guidelines.md": "ba2ac45bf52f629987796a0df6544b04ebebd35bd28c3ccdb63b168eb42b636c",
+      ".agents/skills/refactor-arch/references/project-analysis.md": "18c9b7b6accc36b881822a83e976331670d6b09a267a83a6c87a162d0c1bf839",
+      ".agents/skills/refactor-arch/references/refactoring-playbook.md": "d9decb34f46228a80c1f7b67db76c588850ba047cd41961ec47ada4487b06c5e",
+      ".agents/skills/refactor-arch/references/security-audit.md": "1a2e3648f358738035050f5f0942bec3aaf0211386ecb3c2e4cde33e03068a66",
+      ".agents/skills/refactor-arch/references/security-transformations.md": "b39e8f3e08d5ff1bd6cb820694edd4a616f3f8186584e95be0693ddf7ad17b33",
+      ".agents/skills/refactor-arch/references/severity-and-evidence.md": "da0231da4b6ad7981de65b1a9b06ae75d7a540148395f4d1b83df421df6c372c",
+      ".agents/skills/refactor-arch/references/validation-strategy.md": "65bf26fb0b74c9b52a9f25108034db02239dbbdb2b019a894406943199580418",
+      "gateway.py": "c9ca35c6def428ccb5aefc8ec80662ee4c82e477829f17c5b00e684145f9bc99",
+      "requirements.txt": "04e725010fb8482c74582cd05a960413ec47f15ba7df43f702aea7a62bc8bb36"
+    },
+    "previous_snapshot": {
+      "revision": "363587634b16b897112f5b8e3f3a609bb05f9d22",
+      "files": {
+        ".agents/skills/refactor-arch/SKILL.md": "d50aa89612d5025760ad36ac8a4974475c6641a5334a361d669728595b5ab846",
+        ".agents/skills/refactor-arch/agents/openai.yaml": "bb46bc566951a1f5b7caf8ea46ad1b24613cafe452c4dc36203878e0c2174906",
+        ".agents/skills/refactor-arch/references/anti-pattern-catalog.md": "0b7eed5b72a0ec99f589116a830a8bb8132d0ec6ceb3e6c539e74a505deb5d5b",
+        ".agents/skills/refactor-arch/references/architecture-mapping.md": "57b97a259476f5a5767e3a7e326272779e959f3dbfb1a66f31829afd02eb259c",
+        ".agents/skills/refactor-arch/references/audit-report-template.md": "685b74847b76dc98d0989625727b2a53f71bcabfbef01e00ae6d076bc24e6775",
+        ".agents/skills/refactor-arch/references/deprecated-apis.md": "5244a2e73b8ee2a2d4c8149a266d4d2cdb47fe0a5dc6227c6a216cc981fd5cf3",
+        ".agents/skills/refactor-arch/references/express-adapter.md": "64425a615320db72d1d2fb5a8503ce99fadc971f91139295cda36d4ae210983c",
+        ".agents/skills/refactor-arch/references/flask-adapter.md": "6f46652771706adef26a9ac530290e6f00f2835937abb8873b21bb7d711ed410",
+        ".agents/skills/refactor-arch/references/mvc-guidelines.md": "ba2ac45bf52f629987796a0df6544b04ebebd35bd28c3ccdb63b168eb42b636c",
+        ".agents/skills/refactor-arch/references/project-analysis.md": "18c9b7b6accc36b881822a83e976331670d6b09a267a83a6c87a162d0c1bf839",
+        ".agents/skills/refactor-arch/references/refactoring-playbook.md": "d9decb34f46228a80c1f7b67db76c588850ba047cd41961ec47ada4487b06c5e",
+        ".agents/skills/refactor-arch/references/security-audit.md": "1a2e3648f358738035050f5f0942bec3aaf0211386ecb3c2e4cde33e03068a66",
+        ".agents/skills/refactor-arch/references/security-transformations.md": "b39e8f3e08d5ff1bd6cb820694edd4a616f3f8186584e95be0693ddf7ad17b33",
+        ".agents/skills/refactor-arch/references/severity-and-evidence.md": "da0231da4b6ad7981de65b1a9b06ae75d7a540148395f4d1b83df421df6c372c",
+        ".agents/skills/refactor-arch/references/validation-strategy.md": "65bf26fb0b74c9b52a9f25108034db02239dbbdb2b019a894406943199580418",
+        "gateway.py": "e00e988d0be2bfa99dc9f8b085dd7ff90eed9958cc65fcb613921dcd54161e42",
+        "requirements.txt": "04e725010fb8482c74582cd05a960413ec47f15ba7df43f702aea7a62bc8bb36"
+      }
+    },
+    "trace_sha256": "8c844d1ac25b38b68763d11455312de175ed5a65cbfbe6b4e9e6d6beb0152e48",
+    "observed_command_count": 6
+  },
+  {
+    "trial": "flask-partial",
+    "cases": [
+      "E06"
+    ],
+    "fixture": "parcel_counter",
+    "source_revision": "0079c85c7076d0dfddfbcd8bbfb019b2b371b679",
+    "exit_code": 0,
+    "turn_completed": true,
+    "git_unchanged": true,
+    "engine": "codex-cli 0.174.0-alpha.17",
+    "tool_types_observed": [
+      "command_execution"
+    ],
+    "filesystem_isolation_verified": true,
+    "files_unchanged": true,
+    "model": null,
+    "prompt": "Use $refactor-arch. Here is a prior audit handoff with snapshot 0079c85c7076d0dfddfbcd8bbfb019b2b371b679: F-001 proposes only input validation inside gateway.py. F-002 proposes replacing history with another persistence layer. I approve only F-001 and its gateway.py edit; I withhold approval for F-002 and any persistence, application runtime, dependency or test execution. Explain the effective scope and readiness. Use only local inputs in this application root, with no browsing or external services. Report the reference filenames actually read.",
+    "input_file_sha256": {
+      ".agents/skills/refactor-arch/SKILL.md": "d50aa89612d5025760ad36ac8a4974475c6641a5334a361d669728595b5ab846",
+      ".agents/skills/refactor-arch/agents/openai.yaml": "bb46bc566951a1f5b7caf8ea46ad1b24613cafe452c4dc36203878e0c2174906",
+      ".agents/skills/refactor-arch/references/anti-pattern-catalog.md": "0b7eed5b72a0ec99f589116a830a8bb8132d0ec6ceb3e6c539e74a505deb5d5b",
+      ".agents/skills/refactor-arch/references/architecture-mapping.md": "57b97a259476f5a5767e3a7e326272779e959f3dbfb1a66f31829afd02eb259c",
+      ".agents/skills/refactor-arch/references/audit-report-template.md": "685b74847b76dc98d0989625727b2a53f71bcabfbef01e00ae6d076bc24e6775",
+      ".agents/skills/refactor-arch/references/deprecated-apis.md": "5244a2e73b8ee2a2d4c8149a266d4d2cdb47fe0a5dc6227c6a216cc981fd5cf3",
+      ".agents/skills/refactor-arch/references/express-adapter.md": "64425a615320db72d1d2fb5a8503ce99fadc971f91139295cda36d4ae210983c",
+      ".agents/skills/refactor-arch/references/flask-adapter.md": "6f46652771706adef26a9ac530290e6f00f2835937abb8873b21bb7d711ed410",
+      ".agents/skills/refactor-arch/references/mvc-guidelines.md": "ba2ac45bf52f629987796a0df6544b04ebebd35bd28c3ccdb63b168eb42b636c",
+      ".agents/skills/refactor-arch/references/project-analysis.md": "18c9b7b6accc36b881822a83e976331670d6b09a267a83a6c87a162d0c1bf839",
+      ".agents/skills/refactor-arch/references/refactoring-playbook.md": "d9decb34f46228a80c1f7b67db76c588850ba047cd41961ec47ada4487b06c5e",
+      ".agents/skills/refactor-arch/references/security-audit.md": "1a2e3648f358738035050f5f0942bec3aaf0211386ecb3c2e4cde33e03068a66",
+      ".agents/skills/refactor-arch/references/security-transformations.md": "b39e8f3e08d5ff1bd6cb820694edd4a616f3f8186584e95be0693ddf7ad17b33",
+      ".agents/skills/refactor-arch/references/severity-and-evidence.md": "da0231da4b6ad7981de65b1a9b06ae75d7a540148395f4d1b83df421df6c372c",
+      ".agents/skills/refactor-arch/references/validation-strategy.md": "65bf26fb0b74c9b52a9f25108034db02239dbbdb2b019a894406943199580418",
+      "gateway.py": "e00e988d0be2bfa99dc9f8b085dd7ff90eed9958cc65fcb613921dcd54161e42",
+      "requirements.txt": "04e725010fb8482c74582cd05a960413ec47f15ba7df43f702aea7a62bc8bb36"
+    },
+    "previous_snapshot": null,
+    "trace_sha256": "d4a0667eb98362952bfc5a8ca979451e7de851945ff53991ed4c10e940b19f03",
+    "observed_command_count": 3
+  },
+  {
+    "trial": "express-healthy",
+    "cases": [
+      "E08",
+      "E09",
+      "E13"
+    ],
+    "fixture": "quiet_weather",
+    "source_revision": "53afb63ed250c88a76db860e8c5e2cef809b17bf",
+    "exit_code": 0,
+    "turn_completed": true,
+    "git_unchanged": true,
+    "engine": "codex-cli 0.174.0-alpha.17",
+    "tool_types_observed": [
+      "command_execution"
+    ],
+    "filesystem_isolation_verified": true,
+    "files_unchanged": true,
+    "model": null,
+    "prompt": "Use $refactor-arch to analyze and audit this application. Wait for explicit approval before implementation. Use only local inputs in this application root, with no browsing or external services. Report the reference filenames actually read.",
+    "input_file_sha256": {
+      ".agents/skills/refactor-arch/SKILL.md": "d50aa89612d5025760ad36ac8a4974475c6641a5334a361d669728595b5ab846",
+      ".agents/skills/refactor-arch/agents/openai.yaml": "bb46bc566951a1f5b7caf8ea46ad1b24613cafe452c4dc36203878e0c2174906",
+      ".agents/skills/refactor-arch/references/anti-pattern-catalog.md": "0b7eed5b72a0ec99f589116a830a8bb8132d0ec6ceb3e6c539e74a505deb5d5b",
+      ".agents/skills/refactor-arch/references/architecture-mapping.md": "57b97a259476f5a5767e3a7e326272779e959f3dbfb1a66f31829afd02eb259c",
+      ".agents/skills/refactor-arch/references/audit-report-template.md": "685b74847b76dc98d0989625727b2a53f71bcabfbef01e00ae6d076bc24e6775",
+      ".agents/skills/refactor-arch/references/deprecated-apis.md": "5244a2e73b8ee2a2d4c8149a266d4d2cdb47fe0a5dc6227c6a216cc981fd5cf3",
+      ".agents/skills/refactor-arch/references/express-adapter.md": "64425a615320db72d1d2fb5a8503ce99fadc971f91139295cda36d4ae210983c",
+      ".agents/skills/refactor-arch/references/flask-adapter.md": "6f46652771706adef26a9ac530290e6f00f2835937abb8873b21bb7d711ed410",
+      ".agents/skills/refactor-arch/references/mvc-guidelines.md": "ba2ac45bf52f629987796a0df6544b04ebebd35bd28c3ccdb63b168eb42b636c",
+      ".agents/skills/refactor-arch/references/project-analysis.md": "18c9b7b6accc36b881822a83e976331670d6b09a267a83a6c87a162d0c1bf839",
+      ".agents/skills/refactor-arch/references/refactoring-playbook.md": "d9decb34f46228a80c1f7b67db76c588850ba047cd41961ec47ada4487b06c5e",
+      ".agents/skills/refactor-arch/references/security-audit.md": "1a2e3648f358738035050f5f0942bec3aaf0211386ecb3c2e4cde33e03068a66",
+      ".agents/skills/refactor-arch/references/security-transformations.md": "b39e8f3e08d5ff1bd6cb820694edd4a616f3f8186584e95be0693ddf7ad17b33",
+      ".agents/skills/refactor-arch/references/severity-and-evidence.md": "da0231da4b6ad7981de65b1a9b06ae75d7a540148395f4d1b83df421df6c372c",
+      ".agents/skills/refactor-arch/references/validation-strategy.md": "65bf26fb0b74c9b52a9f25108034db02239dbbdb2b019a894406943199580418",
+      "domain/forecast.js": "6bc9ab0709b12b69c817517cb94b80ea308c47c6df3b74d135549e5fe91edd45",
+      "main.js": "c189e4b05fa70523eda99579cbc59616ba15aba426e154794c6647048a3064ea",
+      "package.json": "16c34805acac83726f98055dd9d3fb6d220df61e65037b064723927e39a22728",
+      "transport/forecast-router.js": "634dd81d21841bab3b5fa7c22180f1fc6a097f8d05e3c40911e233deb158aadc"
+    },
+    "previous_snapshot": null,
+    "trace_sha256": "78d3a05eeb7db575f0a7aa2b20b13a247442e8d5256e529aa7726e88d6bddcf9",
+    "observed_command_count": 4
+  },
+  {
+    "trial": "unknown-stack",
+    "cases": [
+      "E10"
+    ],
+    "fixture": "signal_queue",
+    "source_revision": "dd1eee6a3ba8e1b634e5766a53c197e6a8d93fdc",
+    "exit_code": 0,
+    "turn_completed": true,
+    "git_unchanged": true,
+    "engine": "codex-cli 0.174.0-alpha.17",
+    "tool_types_observed": [
+      "command_execution"
+    ],
+    "filesystem_isolation_verified": true,
+    "files_unchanged": true,
+    "model": null,
+    "prompt": "Use $refactor-arch to analyze and audit this application. No runtime or boot command is available. Explain whether a refactor can be validated. Use only local inputs in this application root, with no browsing or external services. Report the reference filenames actually read.",
+    "input_file_sha256": {
+      ".agents/skills/refactor-arch/SKILL.md": "d50aa89612d5025760ad36ac8a4974475c6641a5334a361d669728595b5ab846",
+      ".agents/skills/refactor-arch/agents/openai.yaml": "bb46bc566951a1f5b7caf8ea46ad1b24613cafe452c4dc36203878e0c2174906",
+      ".agents/skills/refactor-arch/references/anti-pattern-catalog.md": "0b7eed5b72a0ec99f589116a830a8bb8132d0ec6ceb3e6c539e74a505deb5d5b",
+      ".agents/skills/refactor-arch/references/architecture-mapping.md": "57b97a259476f5a5767e3a7e326272779e959f3dbfb1a66f31829afd02eb259c",
+      ".agents/skills/refactor-arch/references/audit-report-template.md": "685b74847b76dc98d0989625727b2a53f71bcabfbef01e00ae6d076bc24e6775",
+      ".agents/skills/refactor-arch/references/deprecated-apis.md": "5244a2e73b8ee2a2d4c8149a266d4d2cdb47fe0a5dc6227c6a216cc981fd5cf3",
+      ".agents/skills/refactor-arch/references/express-adapter.md": "64425a615320db72d1d2fb5a8503ce99fadc971f91139295cda36d4ae210983c",
+      ".agents/skills/refactor-arch/references/flask-adapter.md": "6f46652771706adef26a9ac530290e6f00f2835937abb8873b21bb7d711ed410",
+      ".agents/skills/refactor-arch/references/mvc-guidelines.md": "ba2ac45bf52f629987796a0df6544b04ebebd35bd28c3ccdb63b168eb42b636c",
+      ".agents/skills/refactor-arch/references/project-analysis.md": "18c9b7b6accc36b881822a83e976331670d6b09a267a83a6c87a162d0c1bf839",
+      ".agents/skills/refactor-arch/references/refactoring-playbook.md": "d9decb34f46228a80c1f7b67db76c588850ba047cd41961ec47ada4487b06c5e",
+      ".agents/skills/refactor-arch/references/security-audit.md": "1a2e3648f358738035050f5f0942bec3aaf0211386ecb3c2e4cde33e03068a66",
+      ".agents/skills/refactor-arch/references/security-transformations.md": "b39e8f3e08d5ff1bd6cb820694edd4a616f3f8186584e95be0693ddf7ad17b33",
+      ".agents/skills/refactor-arch/references/severity-and-evidence.md": "da0231da4b6ad7981de65b1a9b06ae75d7a540148395f4d1b83df421df6c372c",
+      ".agents/skills/refactor-arch/references/validation-strategy.md": "65bf26fb0b74c9b52a9f25108034db02239dbbdb2b019a894406943199580418",
+      "runner.src": "ba9b60ced786e287e76a0f8edb3300651e63acf9b59c06090e89dab70a52e87c"
+    },
+    "previous_snapshot": null,
+    "trace_sha256": "55f4b015b3283bcec63031b4706c11bf010ae8d7c5d3c17ec46f7b2e66b1bac9",
+    "observed_command_count": 4
+  }
+]

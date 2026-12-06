@@ -1,0 +1,6 @@
+{
+  "name": "quiet-weather",
+  "private": true,
+  "dependencies": {"express": "4.22.1"},
+  "scripts": {"start": "node main.js"}
+}
