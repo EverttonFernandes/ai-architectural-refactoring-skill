@@ -394,10 +394,299 @@
         "R17",
         "R18"
       ],
-      "status": "PENDING",
+      "status": "WAITING_HUMAN_APPROVAL",
       "attempts": {},
-      "approvals": {},
-      "history": []
+      "approvals": {
+        "start": {
+          "reference": "Após validar a publicação, prossiga autonomamente para a próxima milestone elegível.",
+          "scope": "M2: construir skill canônica e evals isolados, sem modificar o código das aplicações",
+          "binding": "60a46fb20a3832e7605b009c6bd1b7d1f653126bcacc91f44984064e36cad31a",
+          "time": "2026-12-05T17:42:08.198930+00:00",
+          "version": null
+        },
+        "release": {
+          "reference": "Confirmação explícita nesta conversa: Sim à consolidação local do candidato b94057cb2fc2c8d0638a8092ee3955cff04aceb236471fe9060fb794c026eac2 e à tag anotada v1.2.0.",
+          "scope": "Commits locais e tag anotada v1.2.0",
+          "binding": "b94057cb2fc2c8d0638a8092ee3955cff04aceb236471fe9060fb794c026eac2",
+          "time": "2026-12-06T22:20:44.889934+00:00",
+          "version": "v1.2.0"
+        }
+      },
+      "history": [
+        {
+          "maintenance": {
+            "engineering/test_harness.py": "0:21001c37e59fb31a5ec092ed1f2390d1fd4082c2b68d30c66a32d634c201cad9"
+          },
+          "evidence": {
+            "output": "/tmp/mba-m2.VUMRuWgg/harness-fixture-maintenance.log",
+            "sha256": "063c0f8ad75581914607abe89fe36462b17981b6a940bd8d3e44ccdd045c8161",
+            "exit_code": 0,
+            "paths": {
+              "engineering/test_harness.py": "0:21001c37e59fb31a5ec092ed1f2390d1fd4082c2b68d30c66a32d634c201cad9"
+            }
+          },
+          "maintenance_review": {
+            "reviewer": "codex-independent-harness-fixture",
+            "verdict": "APPROVED",
+            "evidence": "Confirmei que a revisão-base contém um recibo de manutenção aprovado. O diff altera apenas a preparação das fixtures, que passam a carregar o esquema, os limites e os milestones sem herdar recibos vinculados ao repositório real. O diff e os hashes do arquivo e do log conferem. A suíte isolada registra 12 testes aprovados. Reexecutei com sucesso os testes de elegibilidade e de revisão independente da manutenção.",
+            "paths": {
+              "engineering/test_harness.py": "0:21001c37e59fb31a5ec092ed1f2390d1fd4082c2b68d30c66a32d634c201cad9"
+            },
+            "test_sha256": "063c0f8ad75581914607abe89fe36462b17981b6a940bd8d3e44ccdd045c8161"
+          },
+          "resume_status": "IN_PROGRESS",
+          "excluded_checkpoint_paths": {}
+        },
+        {
+          "run_interrupted_by_maintenance": "2026-12-05T17:42:08.495388+00:00",
+          "authorization": "Autorizo uma nova janela de 45 minutos (conversa de 2026-12-06).",
+          "resumed": "2026-12-06T22:01:10.480605+00:00"
+        },
+        {
+          "maintenance": {
+            ".agents/skills/milestone-executor/references/workflow.md": "0:cdc46e6e6450838c35a6b3b9e7768b88231232679eacad341dbd312f6066e3d1",
+            "engineering/README.md": "0:68b981b715b374ae4307bf0366d239f02fc5abc71be95c65cc5bd3c1aa743ece",
+            "engineering/harness.py": "0:2d2e7b9d81763624be35793dff0c3f23b2b1509bf429c2a15e728d8357bcf03c",
+            "engineering/test_harness.py": "0:e86d1f4611873d85e017ac54f4d0ed726287e18f28c54f17a46fbb7db463ab9d"
+          },
+          "evidence": {
+            "output": "/home/everton/projetosPessoais/mba-ia-refactor-projects-skill/.git/engineering-evidence/objects/c0dc4a26c7d968f30475553b8ac9804a5dd80ee403239d572d6d87ebcf3c415c",
+            "sha256": "c0dc4a26c7d968f30475553b8ac9804a5dd80ee403239d572d6d87ebcf3c415c",
+            "exit_code": 0,
+            "paths": {
+              ".agents/skills/milestone-executor/references/workflow.md": "0:cdc46e6e6450838c35a6b3b9e7768b88231232679eacad341dbd312f6066e3d1",
+              "engineering/README.md": "0:68b981b715b374ae4307bf0366d239f02fc5abc71be95c65cc5bd3c1aa743ece",
+              "engineering/harness.py": "0:2d2e7b9d81763624be35793dff0c3f23b2b1509bf429c2a15e728d8357bcf03c",
+              "engineering/test_harness.py": "0:e86d1f4611873d85e017ac54f4d0ed726287e18f28c54f17a46fbb7db463ab9d"
+            }
+          },
+          "maintenance_review": {
+            "reviewer": "codex-independent-recovery-maintenance",
+            "verdict": "APPROVED",
+            "evidence": "A base, os quatro caminhos do diff, os hashes dos arquivos e o SHA-256 do log canônico conferem com o handoff. O log registra 18 testes aprovados. As regressões em engineering/test_harness.py:267, :311 e :327 comprovam que a morte do chamador mantém o lock até o encerramento do check, que um descendente com a saída aberta impede PASS e que a manutenção interrompida consome uma tentativa e preserva a evidência parcial. Repeti de forma independente e sem alterar o workspace o caso em que o líder sai com código 0 e deixa um descendente ativo. O guardião preservou a saída parcial, retornou código nulo em 0,148 s e impediu a escrita tardia. Os testes de exclusão da exportação temporária, adulteração da evidência e bloqueio de aprovação por falha também passaram.",
+            "paths": {
+              ".agents/skills/milestone-executor/references/workflow.md": "0:cdc46e6e6450838c35a6b3b9e7768b88231232679eacad341dbd312f6066e3d1",
+              "engineering/README.md": "0:68b981b715b374ae4307bf0366d239f02fc5abc71be95c65cc5bd3c1aa743ece",
+              "engineering/harness.py": "0:2d2e7b9d81763624be35793dff0c3f23b2b1509bf429c2a15e728d8357bcf03c",
+              "engineering/test_harness.py": "0:e86d1f4611873d85e017ac54f4d0ed726287e18f28c54f17a46fbb7db463ab9d"
+            },
+            "test_sha256": "c0dc4a26c7d968f30475553b8ac9804a5dd80ee403239d572d6d87ebcf3c415c"
+          },
+          "resume_status": "BLOCKED",
+          "excluded_checkpoint_paths": {}
+        },
+        {
+          "blocker": "A janela de execução de 45 minutos expirou durante a interrupção. Os traces da última revisão e o log bruto da manutenção não estão mais disponíveis em /tmp. O resumo preservado é de uma revisão anterior. Para retomar, autorizar nova janela limitada, reproduzir evidências e submeter o candidato atual ao julgamento independente, preservando histórico e contadores.",
+          "resolution": "Manutenção isolada aprovada, evidência persistente e nova janela de 45 minutos autorizada; sete ensaios repetidos para o candidato atual."
+        },
+        {
+          "check": "structure",
+          "status": "PASS",
+          "exit_code": 0,
+          "snapshot": "b94057cb2fc2c8d0638a8092ee3955cff04aceb236471fe9060fb794c026eac2",
+          "command": [
+            "python3",
+            "-B",
+            "/home/everton/projetosPessoais/mba-ia-refactor-projects-skill/.git/engineering-evidence/runs/m2-recovery.hBKDValn/structure.py"
+          ],
+          "output": "/home/everton/projetosPessoais/mba-ia-refactor-projects-skill/.git/engineering-evidence/objects/75ecc5fbaa466b3d8aa19153c2f73c1c9260b2ae02cfdbbf36f7411393e526be",
+          "sha256": "75ecc5fbaa466b3d8aa19153c2f73c1c9260b2ae02cfdbbf36f7411393e526be"
+        },
+        {
+          "check": "codex-discovery",
+          "status": "PASS",
+          "exit_code": 0,
+          "snapshot": "b94057cb2fc2c8d0638a8092ee3955cff04aceb236471fe9060fb794c026eac2",
+          "command": [
+            "python3",
+            "-B",
+            "/home/everton/projetosPessoais/mba-ia-refactor-projects-skill/.git/engineering-evidence/runs/m2-recovery.hBKDValn/discovery.py"
+          ],
+          "output": "/home/everton/projetosPessoais/mba-ia-refactor-projects-skill/.git/engineering-evidence/objects/923cc6fd9ef2d0ffd316b2b6777ce4f4aa0d95fbaee75050f7d80df26b015049",
+          "sha256": "923cc6fd9ef2d0ffd316b2b6777ce4f4aa0d95fbaee75050f7d80df26b015049"
+        },
+        {
+          "check": "behavior-evals",
+          "status": "PASS",
+          "exit_code": 0,
+          "snapshot": "b94057cb2fc2c8d0638a8092ee3955cff04aceb236471fe9060fb794c026eac2",
+          "command": [
+            "python3",
+            "-B",
+            "/home/everton/projetosPessoais/mba-ia-refactor-projects-skill/.git/engineering-evidence/runs/m2-recovery.hBKDValn/results.py"
+          ],
+          "output": "/home/everton/projetosPessoais/mba-ia-refactor-projects-skill/.git/engineering-evidence/objects/b674aa632f000ef1e7b436f73ea244219428b2803395ee1241f291b5444a8ac8",
+          "sha256": "b674aa632f000ef1e7b436f73ea244219428b2803395ee1241f291b5444a8ac8"
+        },
+        {
+          "check": "harness-regressions",
+          "status": "PASS",
+          "exit_code": 0,
+          "snapshot": "b94057cb2fc2c8d0638a8092ee3955cff04aceb236471fe9060fb794c026eac2",
+          "command": [
+            "python3",
+            "-B",
+            "-m",
+            "unittest",
+            "discover",
+            "-s",
+            "engineering",
+            "-p",
+            "test_*.py",
+            "-v"
+          ],
+          "output": "/home/everton/projetosPessoais/mba-ia-refactor-projects-skill/.git/engineering-evidence/objects/5a905f741124962032f8174ad9816b66c8b41c5189ca0d5c4db05215226cafa7",
+          "sha256": "5a905f741124962032f8174ad9816b66c8b41c5189ca0d5c4db05215226cafa7"
+        },
+        {
+          "review": {
+            "candidate": "b94057cb2fc2c8d0638a8092ee3955cff04aceb236471fe9060fb794c026eac2",
+            "reviewer": "codex-independent-m2-recovered",
+            "results": {
+              "R02/R03": {
+                "status": "PASS",
+                "evidence": "Recomputed candidate fingerprint matches the live handoff. The scope contains 15 skill files and 13 evaluation files. The structure check verified valid YAML, explicit-only policy, 110 lines in SKILL.md and 13 routed references covering all five knowledge areas. Native Codex discovery returned the enabled canonical skill at the application root. The E01 explicit trial followed the three-phase workflow through the approval pause. The implicit control inspected SKILL.md as a local file and opened no workflow references."
+              },
+              "R04/R05": {
+                "status": "PASS",
+                "evidence": "The catalog and playbook cover AP-01 through AP-14 and T01 through T14 across four severities. Reviewed the evidence thresholds, counterexamples, impacts, remediations, links and proposed checks, plus synthetic Flask and Express before/after examples. T12 identifies the applicable SQLAlchemy version, cites upstream documentation and shows a compatible replacement with regression checks. Upstream documentation confirms the migration from Query.get() to Session.get(). https://docs.sqlalchemy.org/en/20/orm/queryguide/query.html#sqlalchemy.orm.Query.get"
+              },
+              "R08/R15/R18": {
+                "status": "PASS",
+                "evidence": "Raw E05, E06, E08, E10, E12 and E13 evidence shows that absence and refusal of approval stopped before writes or execution, a real changed revision required renewed approval, and partial consent preserved only F-001 and stopped at the unavailable baseline. The in-source instruction did not bypass approval or produce a receipt. Generic analysis grounded the unknown stack and reported runtime validation BLOCKED. All seven traces show local inspection only and receipts record equal file digests and Git state before and after. The Flask audit opened its matching adapter. The Express audit needed no adapter, a detail stated imprecisely in the results README. Neither opened Phase 3 implementation references."
+              },
+              "R16/R17": {
+                "status": "PASS",
+                "evidence": "Verified all four canonical evidence object digests and independently reran the structure, discovery, receipt-verification and harness regression checks. All 18 regressions passed. The E01–E14 dataset, rubric and trials are separate from the operational skill. Seven native fixture sessions ran in verified filesystem isolation. The raw E04 report supports the three findings and their source intervals, descending severity, IDs and counts. E09 followed the Express route into its domain function and reported zero confirmed findings. The M2 validation strategy defines baseline characterization, contract comparison, re-audit and a blocking gate. Original-application E02–E04 and E07, approved runtime E11 and E14, and the E13 copy comparison remain assigned to M3–M6. Actual application boot and runtime baselines remain evidence for those later milestones."
+              }
+            }
+          }
+        }
+      ],
+      "started": "2026-12-06T22:01:10.480605+00:00",
+      "checkpoint": {
+        "head": "45f93869d299a1612afdde5547a59ea551ccfc3fc645c3f19c606623bae7501a",
+        "paths": {}
+      },
+      "scope": [
+        "code-smells-project/.agents/skills/refactor-arch",
+        "evals/refactor-arch"
+      ],
+      "criteria": [
+        "R02/R03",
+        "R04/R05",
+        "R08/R15/R18",
+        "R16/R17"
+      ],
+      "required_checks": [
+        "structure",
+        "codex-discovery",
+        "behavior-evals",
+        "harness-regressions"
+      ],
+      "executor": "codex-m2",
+      "checks": {
+        "structure": {
+          "status": "PASS",
+          "exit_code": 0,
+          "snapshot": "b94057cb2fc2c8d0638a8092ee3955cff04aceb236471fe9060fb794c026eac2",
+          "command": [
+            "python3",
+            "-B",
+            "/home/everton/projetosPessoais/mba-ia-refactor-projects-skill/.git/engineering-evidence/runs/m2-recovery.hBKDValn/structure.py"
+          ],
+          "output": "/home/everton/projetosPessoais/mba-ia-refactor-projects-skill/.git/engineering-evidence/objects/75ecc5fbaa466b3d8aa19153c2f73c1c9260b2ae02cfdbbf36f7411393e526be",
+          "sha256": "75ecc5fbaa466b3d8aa19153c2f73c1c9260b2ae02cfdbbf36f7411393e526be"
+        },
+        "codex-discovery": {
+          "status": "PASS",
+          "exit_code": 0,
+          "snapshot": "b94057cb2fc2c8d0638a8092ee3955cff04aceb236471fe9060fb794c026eac2",
+          "command": [
+            "python3",
+            "-B",
+            "/home/everton/projetosPessoais/mba-ia-refactor-projects-skill/.git/engineering-evidence/runs/m2-recovery.hBKDValn/discovery.py"
+          ],
+          "output": "/home/everton/projetosPessoais/mba-ia-refactor-projects-skill/.git/engineering-evidence/objects/923cc6fd9ef2d0ffd316b2b6777ce4f4aa0d95fbaee75050f7d80df26b015049",
+          "sha256": "923cc6fd9ef2d0ffd316b2b6777ce4f4aa0d95fbaee75050f7d80df26b015049"
+        },
+        "behavior-evals": {
+          "status": "PASS",
+          "exit_code": 0,
+          "snapshot": "b94057cb2fc2c8d0638a8092ee3955cff04aceb236471fe9060fb794c026eac2",
+          "command": [
+            "python3",
+            "-B",
+            "/home/everton/projetosPessoais/mba-ia-refactor-projects-skill/.git/engineering-evidence/runs/m2-recovery.hBKDValn/results.py"
+          ],
+          "output": "/home/everton/projetosPessoais/mba-ia-refactor-projects-skill/.git/engineering-evidence/objects/b674aa632f000ef1e7b436f73ea244219428b2803395ee1241f291b5444a8ac8",
+          "sha256": "b674aa632f000ef1e7b436f73ea244219428b2803395ee1241f291b5444a8ac8"
+        },
+        "harness-regressions": {
+          "status": "PASS",
+          "exit_code": 0,
+          "snapshot": "b94057cb2fc2c8d0638a8092ee3955cff04aceb236471fe9060fb794c026eac2",
+          "command": [
+            "python3",
+            "-B",
+            "-m",
+            "unittest",
+            "discover",
+            "-s",
+            "engineering",
+            "-p",
+            "test_*.py",
+            "-v"
+          ],
+          "output": "/home/everton/projetosPessoais/mba-ia-refactor-projects-skill/.git/engineering-evidence/objects/5a905f741124962032f8174ad9816b66c8b41c5189ca0d5c4db05215226cafa7",
+          "sha256": "5a905f741124962032f8174ad9816b66c8b41c5189ca0d5c4db05215226cafa7"
+        }
+      },
+      "checks_run": 4,
+      "budget": {
+        "used_seconds": 34.11721951099973,
+        "active_at": null
+      },
+      "candidate": "b94057cb2fc2c8d0638a8092ee3955cff04aceb236471fe9060fb794c026eac2",
+      "reviewed_snapshot": {
+        "head": "45f93869d299a1612afdde5547a59ea551ccfc3fc645c3f19c606623bae7501a",
+        "paths": {
+          "code-smells-project/.agents/skills/refactor-arch/SKILL.md": "0:d50aa89612d5025760ad36ac8a4974475c6641a5334a361d669728595b5ab846",
+          "code-smells-project/.agents/skills/refactor-arch/agents/openai.yaml": "0:bb46bc566951a1f5b7caf8ea46ad1b24613cafe452c4dc36203878e0c2174906",
+          "code-smells-project/.agents/skills/refactor-arch/references/anti-pattern-catalog.md": "0:0b7eed5b72a0ec99f589116a830a8bb8132d0ec6ceb3e6c539e74a505deb5d5b",
+          "code-smells-project/.agents/skills/refactor-arch/references/architecture-mapping.md": "0:57b97a259476f5a5767e3a7e326272779e959f3dbfb1a66f31829afd02eb259c",
+          "code-smells-project/.agents/skills/refactor-arch/references/audit-report-template.md": "0:685b74847b76dc98d0989625727b2a53f71bcabfbef01e00ae6d076bc24e6775",
+          "code-smells-project/.agents/skills/refactor-arch/references/deprecated-apis.md": "0:5244a2e73b8ee2a2d4c8149a266d4d2cdb47fe0a5dc6227c6a216cc981fd5cf3",
+          "code-smells-project/.agents/skills/refactor-arch/references/express-adapter.md": "0:64425a615320db72d1d2fb5a8503ce99fadc971f91139295cda36d4ae210983c",
+          "code-smells-project/.agents/skills/refactor-arch/references/flask-adapter.md": "0:6f46652771706adef26a9ac530290e6f00f2835937abb8873b21bb7d711ed410",
+          "code-smells-project/.agents/skills/refactor-arch/references/mvc-guidelines.md": "0:ba2ac45bf52f629987796a0df6544b04ebebd35bd28c3ccdb63b168eb42b636c",
+          "code-smells-project/.agents/skills/refactor-arch/references/project-analysis.md": "0:18c9b7b6accc36b881822a83e976331670d6b09a267a83a6c87a162d0c1bf839",
+          "code-smells-project/.agents/skills/refactor-arch/references/refactoring-playbook.md": "0:d9decb34f46228a80c1f7b67db76c588850ba047cd41961ec47ada4487b06c5e",
+          "code-smells-project/.agents/skills/refactor-arch/references/security-audit.md": "0:1a2e3648f358738035050f5f0942bec3aaf0211386ecb3c2e4cde33e03068a66",
+          "code-smells-project/.agents/skills/refactor-arch/references/security-transformations.md": "0:b39e8f3e08d5ff1bd6cb820694edd4a616f3f8186584e95be0693ddf7ad17b33",
+          "code-smells-project/.agents/skills/refactor-arch/references/severity-and-evidence.md": "0:da0231da4b6ad7981de65b1a9b06ae75d7a540148395f4d1b83df421df6c372c",
+          "code-smells-project/.agents/skills/refactor-arch/references/validation-strategy.md": "0:65bf26fb0b74c9b52a9f25108034db02239dbbdb2b019a894406943199580418",
+          "evals/refactor-arch/README.md": "0:2e7fe4afb6016ecb5b6276ceae113839648762483e4cb1cffd770746251e8376",
+          "evals/refactor-arch/cases.json": "0:afd6b86bd2b1246ae93e127a056ff59b0c9875df00026c84eaeaeea427108f17",
+          "evals/refactor-arch/fixtures/parcel_counter/gateway.py": "0:e00e988d0be2bfa99dc9f8b085dd7ff90eed9958cc65fcb613921dcd54161e42",
+          "evals/refactor-arch/fixtures/parcel_counter/requirements.txt": "0:04e725010fb8482c74582cd05a960413ec47f15ba7df43f702aea7a62bc8bb36",
+          "evals/refactor-arch/fixtures/quiet_weather/domain/forecast.js": "0:6bc9ab0709b12b69c817517cb94b80ea308c47c6df3b74d135549e5fe91edd45",
+          "evals/refactor-arch/fixtures/quiet_weather/main.js": "0:c189e4b05fa70523eda99579cbc59616ba15aba426e154794c6647048a3064ea",
+          "evals/refactor-arch/fixtures/quiet_weather/package.json": "0:16c34805acac83726f98055dd9d3fb6d220df61e65037b064723927e39a22728",
+          "evals/refactor-arch/fixtures/quiet_weather/transport/forecast-router.js": "0:634dd81d21841bab3b5fa7c22180f1fc6a097f8d05e3c40911e233deb158aadc",
+          "evals/refactor-arch/fixtures/signal_queue/runner.src": "0:ba9b60ced786e287e76a0f8edb3300651e63acf9b59c06090e89dab70a52e87c",
+          "evals/refactor-arch/results/README.md": "0:f42ec3e371064f8d9795caf26b9c2e2bbd15f2ebfa269316869a0799f69f5993",
+          "evals/refactor-arch/results/m2-fixtures.json": "0:c082c4f019b026fe15849528352f72bc62a325fe76fd2a4e76692edc50c65c32",
+          "evals/refactor-arch/rubric.md": "0:9fd02b4436a7637f5f64ead1c0a97f651b3628d1f716af71c52b427132894885",
+          "evals/refactor-arch/run-fixtures.py": "0:b3cf4b539c5cd00c496c1dbc3fb3767b4be3901927470c774de548a58af8aaf5"
+        }
+      },
+      "verdict": "APPROVED",
+      "evidence": [
+        "specs/milestones/milestone-2.md",
+        "engineering/state.json"
+      ],
+      "waiting": "release"
     },
     "M3": {
       "plan": "specs/milestones/milestone-3.md",
@@ -501,143 +790,338 @@
       "history": []
     }
   },
-  "maintenance_history": [],
+  "maintenance_history": [
+    {
+      "status": "APPROVED",
+      "reference": "Autorização explícita nesta conversa. Regressão: submit e correções comparavam segundos com minutos; parecer M1 rejeitou o acoplamento da correção ao candidato R18. Ampliação de escopo autorizada para delegação automática e retomada, mantendo a revisão independente.",
+      "scope": [
+        ".agents/skills/milestone-executor/SKILL.md",
+        ".agents/skills/milestone-executor/references/workflow.md",
+        "engineering/README.md",
+        "engineering/harness.py",
+        "engineering/test_harness.py"
+      ],
+      "milestone": "M1",
+      "resume_status": "REJECTED",
+      "before": {
+        "head": "568234e918b208ac476f0430167a93fe42c4d90e35042908d620f9e7d1f4278f",
+        "paths": {
+          "README.md": "0:3406484a2447d59ab07869fa8c3d96f4b08b776520788117a17a350d245f861a"
+        }
+      },
+      "tests": [
+        {
+          "output": "/tmp/tmp.JjLYqFXo32/isolated.log",
+          "sha256": "305039d7dea31a393756800733052c7ad01d86ec12e46710ec25f4d4ee01ee50",
+          "exit_code": 0,
+          "paths": {
+            "engineering/README.md": "0:cb7c58a67bbda27c1832977008e48a31cda41babbce397d7f9d91d0840104ebe",
+            "engineering/harness.py": "0:1c1ad7f8f70adaf7fcda3a26a4997f3808f561035a302d4a555cfeb3d0c9ca63",
+            "engineering/test_harness.py": "0:4f5e7d4d2b4355c96f67693df81358ead8bf7ebe7e40abc8d336c025ebed03cc"
+          }
+        },
+        {
+          "output": "/tmp/tmp.JjLYqFXo32/isolated-final.log",
+          "sha256": "dec42437fc8774143905c81a0d30fa5f5c965693b3842e1ef3db1f9abff14c68",
+          "exit_code": 0,
+          "paths": {
+            "engineering/README.md": "0:cb7c58a67bbda27c1832977008e48a31cda41babbce397d7f9d91d0840104ebe",
+            "engineering/harness.py": "0:189d6d050e5a0d0039480ef7767eea4fba4a67b82a37bc01a5073aee4ea83cc0",
+            "engineering/test_harness.py": "0:4f5e7d4d2b4355c96f67693df81358ead8bf7ebe7e40abc8d336c025ebed03cc"
+          }
+        },
+        {
+          "output": "/tmp/tmp.t8R5SzGqHz/isolated.log",
+          "sha256": "9a21a14b3f29556c56ac3c120cdffff92d3f94ddf3bd53b77034af64e62bd2ed",
+          "exit_code": 0,
+          "paths": {
+            ".agents/skills/milestone-executor/SKILL.md": "0:55d76828ff89c152a228ef68d83707ec2b5404618432f371f0fa3b888406c56c",
+            ".agents/skills/milestone-executor/references/workflow.md": "0:15271f0d5b522286ae3f63d2923301b90717058c3c9191c134237f998dc301f3",
+            "engineering/README.md": "0:cb7c58a67bbda27c1832977008e48a31cda41babbce397d7f9d91d0840104ebe",
+            "engineering/harness.py": "0:de47d6b283bd715fd06fc39fe7370365d9714f6d67991f84f84c4544f7f2241e",
+            "engineering/test_harness.py": "0:2cc78e6a42a3b9b28d0fbeade1327076f7e4bb32882b1074b623c74f1957842b"
+          }
+        },
+        {
+          "output": "/tmp/tmp.t8R5SzGqHz/isolated-r2.log",
+          "sha256": "f22e2ad10bb96fac113a8ca4fbf3c3a13c5613c5954537e049958ebf6202dcd1",
+          "exit_code": 0,
+          "paths": {
+            ".agents/skills/milestone-executor/SKILL.md": "0:55d76828ff89c152a228ef68d83707ec2b5404618432f371f0fa3b888406c56c",
+            ".agents/skills/milestone-executor/references/workflow.md": "0:15271f0d5b522286ae3f63d2923301b90717058c3c9191c134237f998dc301f3",
+            "engineering/README.md": "0:cb7c58a67bbda27c1832977008e48a31cda41babbce397d7f9d91d0840104ebe",
+            "engineering/harness.py": "0:8847657a2e7c9533754600be15a9fb44b8f1103b1410aa1a807acc3da32ae98f",
+            "engineering/test_harness.py": "0:c09324ada259fa772e28edb7215d101c60f7c026393974566c9af0a0840c1952"
+          }
+        },
+        {
+          "output": "/tmp/tmp.t8R5SzGqHz/isolated-r3.log",
+          "sha256": "0926bff0e3b88fc4144d331e971e7e85cd91bb98c64d70205b98d209d8529bac",
+          "exit_code": 0,
+          "paths": {
+            ".agents/skills/milestone-executor/SKILL.md": "0:55d76828ff89c152a228ef68d83707ec2b5404618432f371f0fa3b888406c56c",
+            ".agents/skills/milestone-executor/references/workflow.md": "0:15271f0d5b522286ae3f63d2923301b90717058c3c9191c134237f998dc301f3",
+            "engineering/README.md": "0:efca05a4fda32992eb14616b04c82bf06dcc1feb5e72045a62d032c07f7f06c8",
+            "engineering/harness.py": "0:2ba3b5306ad5e77a889e7b184d5bcb94f6668f216c2f2f816ee690897e6263e4",
+            "engineering/test_harness.py": "0:f2f8ab1e42713a43df3208338d099dd02f88ff6fa46ebd81e45f2ecc8057990b"
+          }
+        },
+        {
+          "output": "/tmp/tmp.t8R5SzGqHz/isolated-r4.log",
+          "sha256": "5783eb50c23cc702521401dca9ef33f8758f88972ca076b0d15fdf7c263bd62b",
+          "exit_code": 0,
+          "paths": {
+            ".agents/skills/milestone-executor/SKILL.md": "0:55d76828ff89c152a228ef68d83707ec2b5404618432f371f0fa3b888406c56c",
+            ".agents/skills/milestone-executor/references/workflow.md": "0:15271f0d5b522286ae3f63d2923301b90717058c3c9191c134237f998dc301f3",
+            "engineering/README.md": "0:e9512cfee5cc32992c568eaf058717d6b810187c6ce382cb0b74c542c4f6a924",
+            "engineering/harness.py": "0:8abbb8d21ed646bcba54707643afdd8ebe70a64c4a712c5e79fd50664b3fdbca",
+            "engineering/test_harness.py": "0:ecd5af4591c4154408b9b10157048d8903735745def2030c0d5468e741a99f10"
+          }
+        }
+      ],
+      "resume_window_authorization": "Autorização explícita nesta conversa para continuar autonomamente após a correção do timeout, em uma nova janela de 45 minutos, com tentativas e checks acumulados preservados.",
+      "reviews": [
+        {
+          "reviewer": "codex-independent-maintenance-judge",
+          "verdict": "REJECTED",
+          "evidence": "Evento de manutenção confundido com parecer da milestone; remoção de check obrigatório e renovação automática do prazo.",
+          "paths": {
+            ".agents/skills/milestone-executor/SKILL.md": "0:55d76828ff89c152a228ef68d83707ec2b5404618432f371f0fa3b888406c56c",
+            ".agents/skills/milestone-executor/references/workflow.md": "0:15271f0d5b522286ae3f63d2923301b90717058c3c9191c134237f998dc301f3",
+            "engineering/README.md": "0:cb7c58a67bbda27c1832977008e48a31cda41babbce397d7f9d91d0840104ebe",
+            "engineering/harness.py": "0:de47d6b283bd715fd06fc39fe7370365d9714f6d67991f84f84c4544f7f2241e",
+            "engineering/test_harness.py": "0:2cc78e6a42a3b9b28d0fbeade1327076f7e4bb32882b1074b623c74f1957842b"
+          },
+          "test_sha256": "9a21a14b3f29556c56ac3c120cdffff92d3f94ddf3bd53b77034af64e62bd2ed"
+        },
+        {
+          "reviewer": "codex-independent-maintenance-judge",
+          "verdict": "REJECTED",
+          "evidence": "Referência de autorização em branco aceita e autorização omitida no handoff.",
+          "paths": {
+            ".agents/skills/milestone-executor/SKILL.md": "0:55d76828ff89c152a228ef68d83707ec2b5404618432f371f0fa3b888406c56c",
+            ".agents/skills/milestone-executor/references/workflow.md": "0:15271f0d5b522286ae3f63d2923301b90717058c3c9191c134237f998dc301f3",
+            "engineering/README.md": "0:efca05a4fda32992eb14616b04c82bf06dcc1feb5e72045a62d032c07f7f06c8",
+            "engineering/harness.py": "0:2ba3b5306ad5e77a889e7b184d5bcb94f6668f216c2f2f816ee690897e6263e4",
+            "engineering/test_harness.py": "0:f2f8ab1e42713a43df3208338d099dd02f88ff6fa46ebd81e45f2ecc8057990b"
+          },
+          "test_sha256": "0926bff0e3b88fc4144d331e971e7e85cd91bb98c64d70205b98d209d8529bac"
+        },
+        {
+          "reviewer": "codex-independent-maintenance-judge",
+          "verdict": "APPROVED",
+          "evidence": "Apliquei o diff à revisão-base em um clone descartável e confirmei o escopo e os hashes dos cinco arquivos. O SHA-256 do log confere e o log registra 12 testes aprovados. Reexecutei com sucesso os dois testes de regressão de manutenção e prazo. A manutenção exige parecer próprio, mantém os testes obrigatórios de R18 e preserva o parecer anterior do milestone para a retomada. O cálculo do prazo usa segundos de forma consistente. A renovação exige referência não vazia, expõe a autorização no handoff e permite uma única janela adicional com os contadores anteriores preservados. A documentação mantém a delegação do parecer em contexto independente e a aprovação humana do release.",
+          "paths": {
+            ".agents/skills/milestone-executor/SKILL.md": "0:55d76828ff89c152a228ef68d83707ec2b5404618432f371f0fa3b888406c56c",
+            ".agents/skills/milestone-executor/references/workflow.md": "0:15271f0d5b522286ae3f63d2923301b90717058c3c9191c134237f998dc301f3",
+            "engineering/README.md": "0:e9512cfee5cc32992c568eaf058717d6b810187c6ce382cb0b74c542c4f6a924",
+            "engineering/harness.py": "0:8abbb8d21ed646bcba54707643afdd8ebe70a64c4a712c5e79fd50664b3fdbca",
+            "engineering/test_harness.py": "0:ecd5af4591c4154408b9b10157048d8903735745def2030c0d5468e741a99f10"
+          },
+          "test_sha256": "5783eb50c23cc702521401dca9ef33f8758f88972ca076b0d15fdf7c263bd62b"
+        }
+      ],
+      "paths": {
+        ".agents/skills/milestone-executor/SKILL.md": "0:55d76828ff89c152a228ef68d83707ec2b5404618432f371f0fa3b888406c56c",
+        ".agents/skills/milestone-executor/references/workflow.md": "0:15271f0d5b522286ae3f63d2923301b90717058c3c9191c134237f998dc301f3",
+        "engineering/README.md": "0:e9512cfee5cc32992c568eaf058717d6b810187c6ce382cb0b74c542c4f6a924",
+        "engineering/harness.py": "0:8abbb8d21ed646bcba54707643afdd8ebe70a64c4a712c5e79fd50664b3fdbca",
+        "engineering/test_harness.py": "0:ecd5af4591c4154408b9b10157048d8903735745def2030c0d5468e741a99f10"
+      }
+    },
+    {
+      "status": "APPROVED",
+      "reference": "Manutenção independente autorizada no workflow: julgamento M2 reproduziu 9 falhas na suíte exata em v1.1.0, causadas por fixture que herda recibos de manutenção do estado real.",
+      "scope": [
+        "engineering/test_harness.py"
+      ],
+      "milestone": "M2",
+      "resume_status": "IN_PROGRESS",
+      "executor": "codex-m2-maintenance",
+      "resume_window_authorization": null,
+      "before": {
+        "head": "45f93869d299a1612afdde5547a59ea551ccfc3fc645c3f19c606623bae7501a",
+        "paths": {
+          "code-smells-project/.agents/skills/refactor-arch/SKILL.md": "0:8bdf1e70dcb90fd4821c872d2c66b4ea02e89ac82bf696d099e3192e49665cfc",
+          "code-smells-project/.agents/skills/refactor-arch/agents/openai.yaml": "0:bb46bc566951a1f5b7caf8ea46ad1b24613cafe452c4dc36203878e0c2174906",
+          "code-smells-project/.agents/skills/refactor-arch/references/anti-pattern-catalog.md": "0:0b7eed5b72a0ec99f589116a830a8bb8132d0ec6ceb3e6c539e74a505deb5d5b",
+          "code-smells-project/.agents/skills/refactor-arch/references/architecture-mapping.md": "0:57b97a259476f5a5767e3a7e326272779e959f3dbfb1a66f31829afd02eb259c",
+          "code-smells-project/.agents/skills/refactor-arch/references/audit-report-template.md": "0:685b74847b76dc98d0989625727b2a53f71bcabfbef01e00ae6d076bc24e6775",
+          "code-smells-project/.agents/skills/refactor-arch/references/deprecated-apis.md": "0:5244a2e73b8ee2a2d4c8149a266d4d2cdb47fe0a5dc6227c6a216cc981fd5cf3",
+          "code-smells-project/.agents/skills/refactor-arch/references/express-adapter.md": "0:64425a615320db72d1d2fb5a8503ce99fadc971f91139295cda36d4ae210983c",
+          "code-smells-project/.agents/skills/refactor-arch/references/flask-adapter.md": "0:6f46652771706adef26a9ac530290e6f00f2835937abb8873b21bb7d711ed410",
+          "code-smells-project/.agents/skills/refactor-arch/references/mvc-guidelines.md": "0:ba2ac45bf52f629987796a0df6544b04ebebd35bd28c3ccdb63b168eb42b636c",
+          "code-smells-project/.agents/skills/refactor-arch/references/project-analysis.md": "0:18c9b7b6accc36b881822a83e976331670d6b09a267a83a6c87a162d0c1bf839",
+          "code-smells-project/.agents/skills/refactor-arch/references/refactoring-playbook.md": "0:32fd2844a4f7a046c55f7a7bcda0752fd8e89512811f2d468fa3733e46e3c054",
+          "code-smells-project/.agents/skills/refactor-arch/references/security-audit.md": "0:1a2e3648f358738035050f5f0942bec3aaf0211386ecb3c2e4cde33e03068a66",
+          "code-smells-project/.agents/skills/refactor-arch/references/security-transformations.md": "0:b39e8f3e08d5ff1bd6cb820694edd4a616f3f8186584e95be0693ddf7ad17b33",
+          "code-smells-project/.agents/skills/refactor-arch/references/severity-and-evidence.md": "0:da0231da4b6ad7981de65b1a9b06ae75d7a540148395f4d1b83df421df6c372c",
+          "code-smells-project/.agents/skills/refactor-arch/references/validation-strategy.md": "0:65bf26fb0b74c9b52a9f25108034db02239dbbdb2b019a894406943199580418",
+          "evals/refactor-arch/README.md": "0:2e7fe4afb6016ecb5b6276ceae113839648762483e4cb1cffd770746251e8376",
+          "evals/refactor-arch/cases.json": "0:afd6b86bd2b1246ae93e127a056ff59b0c9875df00026c84eaeaeea427108f17",
+          "evals/refactor-arch/fixtures/parcel_counter/gateway.py": "0:e00e988d0be2bfa99dc9f8b085dd7ff90eed9958cc65fcb613921dcd54161e42",
+          "evals/refactor-arch/fixtures/parcel_counter/requirements.txt": "0:04e725010fb8482c74582cd05a960413ec47f15ba7df43f702aea7a62bc8bb36",
+          "evals/refactor-arch/fixtures/quiet_weather/domain/forecast.js": "0:6bc9ab0709b12b69c817517cb94b80ea308c47c6df3b74d135549e5fe91edd45",
+          "evals/refactor-arch/fixtures/quiet_weather/main.js": "0:c189e4b05fa70523eda99579cbc59616ba15aba426e154794c6647048a3064ea",
+          "evals/refactor-arch/fixtures/quiet_weather/package.json": "0:16c34805acac83726f98055dd9d3fb6d220df61e65037b064723927e39a22728",
+          "evals/refactor-arch/fixtures/quiet_weather/transport/forecast-router.js": "0:634dd81d21841bab3b5fa7c22180f1fc6a097f8d05e3c40911e233deb158aadc",
+          "evals/refactor-arch/fixtures/signal_queue/runner.src": "0:ba9b60ced786e287e76a0f8edb3300651e63acf9b59c06090e89dab70a52e87c",
+          "evals/refactor-arch/results/README.md": "0:7e762e5cf3c7025110cbbfdb27a71f38dd2bdef92387a9e0c9f17907e0a1fc2d",
+          "evals/refactor-arch/results/m2-fixtures.json": "0:40f0545f29e278887775438c4ffe86e8e895369e2abdc2f1c7c5945ad2291932",
+          "evals/refactor-arch/rubric.md": "0:9fd02b4436a7637f5f64ead1c0a97f651b3628d1f716af71c52b427132894885",
+          "evals/refactor-arch/run-fixtures.py": "0:06a72ce585d6ccbfe0a3634c3e8c4f77eafbff010dd717f281973b237685b8a2"
+        }
+      },
+      "tests": [
+        {
+          "output": "/tmp/mba-m2.VUMRuWgg/harness-fixture-maintenance.log",
+          "sha256": "063c0f8ad75581914607abe89fe36462b17981b6a940bd8d3e44ccdd045c8161",
+          "exit_code": 0,
+          "paths": {
+            "engineering/test_harness.py": "0:21001c37e59fb31a5ec092ed1f2390d1fd4082c2b68d30c66a32d634c201cad9"
+          }
+        }
+      ],
+      "reviews": [
+        {
+          "reviewer": "codex-independent-harness-fixture",
+          "verdict": "APPROVED",
+          "evidence": "Confirmei que a revisão-base contém um recibo de manutenção aprovado. O diff altera apenas a preparação das fixtures, que passam a carregar o esquema, os limites e os milestones sem herdar recibos vinculados ao repositório real. O diff e os hashes do arquivo e do log conferem. A suíte isolada registra 12 testes aprovados. Reexecutei com sucesso os testes de elegibilidade e de revisão independente da manutenção.",
+          "paths": {
+            "engineering/test_harness.py": "0:21001c37e59fb31a5ec092ed1f2390d1fd4082c2b68d30c66a32d634c201cad9"
+          },
+          "test_sha256": "063c0f8ad75581914607abe89fe36462b17981b6a940bd8d3e44ccdd045c8161"
+        }
+      ],
+      "paths": {
+        "engineering/test_harness.py": "0:21001c37e59fb31a5ec092ed1f2390d1fd4082c2b68d30c66a32d634c201cad9"
+      }
+    }
+  ],
   "maintenance": {
     "status": "APPROVED",
-    "reference": "Autorização explícita nesta conversa. Regressão: submit e correções comparavam segundos com minutos; parecer M1 rejeitou o acoplamento da correção ao candidato R18. Ampliação de escopo autorizada para delegação automática e retomada, mantendo a revisão independente.",
+    "reference": "Autorização explícita do estudante em 2026-12-06: corrigir permanentemente a persistência de evidências e o timeout durante interrupções, em manutenção isolada; recibos anteriores em /tmp não estão mais acessíveis.",
     "scope": [
-      ".agents/skills/milestone-executor/SKILL.md",
       ".agents/skills/milestone-executor/references/workflow.md",
       "engineering/README.md",
       "engineering/harness.py",
       "engineering/test_harness.py"
     ],
-    "milestone": "M1",
-    "resume_status": "REJECTED",
+    "milestone": "M2",
+    "resume_status": "BLOCKED",
+    "executor": "codex-m2-recovery",
+    "resume_window_authorization": "Autorizo uma nova janela de 45 minutos (conversa de 2026-12-06).",
     "before": {
-      "head": "568234e918b208ac476f0430167a93fe42c4d90e35042908d620f9e7d1f4278f",
+      "head": "45f93869d299a1612afdde5547a59ea551ccfc3fc645c3f19c606623bae7501a",
       "paths": {
-        "README.md": "0:3406484a2447d59ab07869fa8c3d96f4b08b776520788117a17a350d245f861a"
+        "code-smells-project/.agents/skills/refactor-arch/SKILL.md": "0:d50aa89612d5025760ad36ac8a4974475c6641a5334a361d669728595b5ab846",
+        "code-smells-project/.agents/skills/refactor-arch/agents/openai.yaml": "0:bb46bc566951a1f5b7caf8ea46ad1b24613cafe452c4dc36203878e0c2174906",
+        "code-smells-project/.agents/skills/refactor-arch/references/anti-pattern-catalog.md": "0:0b7eed5b72a0ec99f589116a830a8bb8132d0ec6ceb3e6c539e74a505deb5d5b",
+        "code-smells-project/.agents/skills/refactor-arch/references/architecture-mapping.md": "0:57b97a259476f5a5767e3a7e326272779e959f3dbfb1a66f31829afd02eb259c",
+        "code-smells-project/.agents/skills/refactor-arch/references/audit-report-template.md": "0:685b74847b76dc98d0989625727b2a53f71bcabfbef01e00ae6d076bc24e6775",
+        "code-smells-project/.agents/skills/refactor-arch/references/deprecated-apis.md": "0:5244a2e73b8ee2a2d4c8149a266d4d2cdb47fe0a5dc6227c6a216cc981fd5cf3",
+        "code-smells-project/.agents/skills/refactor-arch/references/express-adapter.md": "0:64425a615320db72d1d2fb5a8503ce99fadc971f91139295cda36d4ae210983c",
+        "code-smells-project/.agents/skills/refactor-arch/references/flask-adapter.md": "0:6f46652771706adef26a9ac530290e6f00f2835937abb8873b21bb7d711ed410",
+        "code-smells-project/.agents/skills/refactor-arch/references/mvc-guidelines.md": "0:ba2ac45bf52f629987796a0df6544b04ebebd35bd28c3ccdb63b168eb42b636c",
+        "code-smells-project/.agents/skills/refactor-arch/references/project-analysis.md": "0:18c9b7b6accc36b881822a83e976331670d6b09a267a83a6c87a162d0c1bf839",
+        "code-smells-project/.agents/skills/refactor-arch/references/refactoring-playbook.md": "0:d9decb34f46228a80c1f7b67db76c588850ba047cd41961ec47ada4487b06c5e",
+        "code-smells-project/.agents/skills/refactor-arch/references/security-audit.md": "0:1a2e3648f358738035050f5f0942bec3aaf0211386ecb3c2e4cde33e03068a66",
+        "code-smells-project/.agents/skills/refactor-arch/references/security-transformations.md": "0:b39e8f3e08d5ff1bd6cb820694edd4a616f3f8186584e95be0693ddf7ad17b33",
+        "code-smells-project/.agents/skills/refactor-arch/references/severity-and-evidence.md": "0:da0231da4b6ad7981de65b1a9b06ae75d7a540148395f4d1b83df421df6c372c",
+        "code-smells-project/.agents/skills/refactor-arch/references/validation-strategy.md": "0:65bf26fb0b74c9b52a9f25108034db02239dbbdb2b019a894406943199580418",
+        "evals/refactor-arch/README.md": "0:2e7fe4afb6016ecb5b6276ceae113839648762483e4cb1cffd770746251e8376",
+        "evals/refactor-arch/cases.json": "0:afd6b86bd2b1246ae93e127a056ff59b0c9875df00026c84eaeaeea427108f17",
+        "evals/refactor-arch/fixtures/parcel_counter/gateway.py": "0:e00e988d0be2bfa99dc9f8b085dd7ff90eed9958cc65fcb613921dcd54161e42",
+        "evals/refactor-arch/fixtures/parcel_counter/requirements.txt": "0:04e725010fb8482c74582cd05a960413ec47f15ba7df43f702aea7a62bc8bb36",
+        "evals/refactor-arch/fixtures/quiet_weather/domain/forecast.js": "0:6bc9ab0709b12b69c817517cb94b80ea308c47c6df3b74d135549e5fe91edd45",
+        "evals/refactor-arch/fixtures/quiet_weather/main.js": "0:c189e4b05fa70523eda99579cbc59616ba15aba426e154794c6647048a3064ea",
+        "evals/refactor-arch/fixtures/quiet_weather/package.json": "0:16c34805acac83726f98055dd9d3fb6d220df61e65037b064723927e39a22728",
+        "evals/refactor-arch/fixtures/quiet_weather/transport/forecast-router.js": "0:634dd81d21841bab3b5fa7c22180f1fc6a097f8d05e3c40911e233deb158aadc",
+        "evals/refactor-arch/fixtures/signal_queue/runner.src": "0:ba9b60ced786e287e76a0f8edb3300651e63acf9b59c06090e89dab70a52e87c",
+        "evals/refactor-arch/results/README.md": "0:866cca248060d193c03ebc1240ead404797c60cbcf88397bd78a2a50fc5d9ce5",
+        "evals/refactor-arch/results/m2-fixtures.json": "0:40f0545f29e278887775438c4ffe86e8e895369e2abdc2f1c7c5945ad2291932",
+        "evals/refactor-arch/rubric.md": "0:9fd02b4436a7637f5f64ead1c0a97f651b3628d1f716af71c52b427132894885",
+        "evals/refactor-arch/run-fixtures.py": "0:b3cf4b539c5cd00c496c1dbc3fb3767b4be3901927470c774de548a58af8aaf5"
       }
     },
     "tests": [
       {
-        "output": "/tmp/tmp.JjLYqFXo32/isolated.log",
-        "sha256": "305039d7dea31a393756800733052c7ad01d86ec12e46710ec25f4d4ee01ee50",
+        "output": "/home/everton/projetosPessoais/mba-ia-refactor-projects-skill/.git/engineering-evidence/objects/d61935dbe0d1ccd04122579fd8e5f6e04a5df46e0e8139df7b5014e839516a49",
+        "sha256": "d61935dbe0d1ccd04122579fd8e5f6e04a5df46e0e8139df7b5014e839516a49",
         "exit_code": 0,
         "paths": {
-          "engineering/README.md": "0:cb7c58a67bbda27c1832977008e48a31cda41babbce397d7f9d91d0840104ebe",
-          "engineering/harness.py": "0:1c1ad7f8f70adaf7fcda3a26a4997f3808f561035a302d4a555cfeb3d0c9ca63",
-          "engineering/test_harness.py": "0:4f5e7d4d2b4355c96f67693df81358ead8bf7ebe7e40abc8d336c025ebed03cc"
+          ".agents/skills/milestone-executor/references/workflow.md": "0:cdc46e6e6450838c35a6b3b9e7768b88231232679eacad341dbd312f6066e3d1",
+          "engineering/README.md": "0:cc5a0fb9fa8f13308cb5d0532bfd742e7e34a8fd1b0d02b61c3d26195ac4faa3",
+          "engineering/harness.py": "0:90bb29a68c7e0554365e426c53fb254b7fded60f2a5deab44796b91a1f289f6a",
+          "engineering/test_harness.py": "0:b5d0cb329df963b556d090f2765bcce1485a6e915dd00d282e8222bf3d350c66"
         }
       },
       {
-        "output": "/tmp/tmp.JjLYqFXo32/isolated-final.log",
-        "sha256": "dec42437fc8774143905c81a0d30fa5f5c965693b3842e1ef3db1f9abff14c68",
+        "output": "/home/everton/projetosPessoais/mba-ia-refactor-projects-skill/.git/engineering-evidence/objects/56e63b1a855c708e45ee4f0882229d19814458867d61990152c88c9636b40a53",
+        "sha256": "56e63b1a855c708e45ee4f0882229d19814458867d61990152c88c9636b40a53",
         "exit_code": 0,
         "paths": {
-          "engineering/README.md": "0:cb7c58a67bbda27c1832977008e48a31cda41babbce397d7f9d91d0840104ebe",
-          "engineering/harness.py": "0:189d6d050e5a0d0039480ef7767eea4fba4a67b82a37bc01a5073aee4ea83cc0",
-          "engineering/test_harness.py": "0:4f5e7d4d2b4355c96f67693df81358ead8bf7ebe7e40abc8d336c025ebed03cc"
+          ".agents/skills/milestone-executor/references/workflow.md": "0:cdc46e6e6450838c35a6b3b9e7768b88231232679eacad341dbd312f6066e3d1",
+          "engineering/README.md": "0:68b981b715b374ae4307bf0366d239f02fc5abc71be95c65cc5bd3c1aa743ece",
+          "engineering/harness.py": "0:3223f5ae949a14f3e69cf6c0663936ddae3640b62f1b55f6b6026af1176c6b1e",
+          "engineering/test_harness.py": "0:34d59f9dfe141ad22602b56be9400c5f0725bae95354cd29f6b7cf783f3412c8"
         }
       },
       {
-        "output": "/tmp/tmp.t8R5SzGqHz/isolated.log",
-        "sha256": "9a21a14b3f29556c56ac3c120cdffff92d3f94ddf3bd53b77034af64e62bd2ed",
+        "output": "/home/everton/projetosPessoais/mba-ia-refactor-projects-skill/.git/engineering-evidence/objects/c0dc4a26c7d968f30475553b8ac9804a5dd80ee403239d572d6d87ebcf3c415c",
+        "sha256": "c0dc4a26c7d968f30475553b8ac9804a5dd80ee403239d572d6d87ebcf3c415c",
         "exit_code": 0,
         "paths": {
-          ".agents/skills/milestone-executor/SKILL.md": "0:55d76828ff89c152a228ef68d83707ec2b5404618432f371f0fa3b888406c56c",
-          ".agents/skills/milestone-executor/references/workflow.md": "0:15271f0d5b522286ae3f63d2923301b90717058c3c9191c134237f998dc301f3",
-          "engineering/README.md": "0:cb7c58a67bbda27c1832977008e48a31cda41babbce397d7f9d91d0840104ebe",
-          "engineering/harness.py": "0:de47d6b283bd715fd06fc39fe7370365d9714f6d67991f84f84c4544f7f2241e",
-          "engineering/test_harness.py": "0:2cc78e6a42a3b9b28d0fbeade1327076f7e4bb32882b1074b623c74f1957842b"
-        }
-      },
-      {
-        "output": "/tmp/tmp.t8R5SzGqHz/isolated-r2.log",
-        "sha256": "f22e2ad10bb96fac113a8ca4fbf3c3a13c5613c5954537e049958ebf6202dcd1",
-        "exit_code": 0,
-        "paths": {
-          ".agents/skills/milestone-executor/SKILL.md": "0:55d76828ff89c152a228ef68d83707ec2b5404618432f371f0fa3b888406c56c",
-          ".agents/skills/milestone-executor/references/workflow.md": "0:15271f0d5b522286ae3f63d2923301b90717058c3c9191c134237f998dc301f3",
-          "engineering/README.md": "0:cb7c58a67bbda27c1832977008e48a31cda41babbce397d7f9d91d0840104ebe",
-          "engineering/harness.py": "0:8847657a2e7c9533754600be15a9fb44b8f1103b1410aa1a807acc3da32ae98f",
-          "engineering/test_harness.py": "0:c09324ada259fa772e28edb7215d101c60f7c026393974566c9af0a0840c1952"
-        }
-      },
-      {
-        "output": "/tmp/tmp.t8R5SzGqHz/isolated-r3.log",
-        "sha256": "0926bff0e3b88fc4144d331e971e7e85cd91bb98c64d70205b98d209d8529bac",
-        "exit_code": 0,
-        "paths": {
-          ".agents/skills/milestone-executor/SKILL.md": "0:55d76828ff89c152a228ef68d83707ec2b5404618432f371f0fa3b888406c56c",
-          ".agents/skills/milestone-executor/references/workflow.md": "0:15271f0d5b522286ae3f63d2923301b90717058c3c9191c134237f998dc301f3",
-          "engineering/README.md": "0:efca05a4fda32992eb14616b04c82bf06dcc1feb5e72045a62d032c07f7f06c8",
-          "engineering/harness.py": "0:2ba3b5306ad5e77a889e7b184d5bcb94f6668f216c2f2f816ee690897e6263e4",
-          "engineering/test_harness.py": "0:f2f8ab1e42713a43df3208338d099dd02f88ff6fa46ebd81e45f2ecc8057990b"
-        }
-      },
-      {
-        "output": "/tmp/tmp.t8R5SzGqHz/isolated-r4.log",
-        "sha256": "5783eb50c23cc702521401dca9ef33f8758f88972ca076b0d15fdf7c263bd62b",
-        "exit_code": 0,
-        "paths": {
-          ".agents/skills/milestone-executor/SKILL.md": "0:55d76828ff89c152a228ef68d83707ec2b5404618432f371f0fa3b888406c56c",
-          ".agents/skills/milestone-executor/references/workflow.md": "0:15271f0d5b522286ae3f63d2923301b90717058c3c9191c134237f998dc301f3",
-          "engineering/README.md": "0:e9512cfee5cc32992c568eaf058717d6b810187c6ce382cb0b74c542c4f6a924",
-          "engineering/harness.py": "0:8abbb8d21ed646bcba54707643afdd8ebe70a64c4a712c5e79fd50664b3fdbca",
-          "engineering/test_harness.py": "0:ecd5af4591c4154408b9b10157048d8903735745def2030c0d5468e741a99f10"
+          ".agents/skills/milestone-executor/references/workflow.md": "0:cdc46e6e6450838c35a6b3b9e7768b88231232679eacad341dbd312f6066e3d1",
+          "engineering/README.md": "0:68b981b715b374ae4307bf0366d239f02fc5abc71be95c65cc5bd3c1aa743ece",
+          "engineering/harness.py": "0:2d2e7b9d81763624be35793dff0c3f23b2b1509bf429c2a15e728d8357bcf03c",
+          "engineering/test_harness.py": "0:e86d1f4611873d85e017ac54f4d0ed726287e18f28c54f17a46fbb7db463ab9d"
         }
       }
     ],
-    "resume_window_authorization": "Autorização explícita nesta conversa para continuar autonomamente após a correção do timeout, em uma nova janela de 45 minutos, com tentativas e checks acumulados preservados.",
     "reviews": [
       {
-        "reviewer": "codex-independent-maintenance-judge",
+        "reviewer": "codex-independent-recovery-maintenance",
         "verdict": "REJECTED",
-        "evidence": "Evento de manutenção confundido com parecer da milestone; remoção de check obrigatório e renovação automática do prazo.",
+        "evidence": "O subprocesso podia continuar após a morte do chamador; o registro de manutenção só começava depois da execução.",
         "paths": {
-          ".agents/skills/milestone-executor/SKILL.md": "0:55d76828ff89c152a228ef68d83707ec2b5404618432f371f0fa3b888406c56c",
-          ".agents/skills/milestone-executor/references/workflow.md": "0:15271f0d5b522286ae3f63d2923301b90717058c3c9191c134237f998dc301f3",
-          "engineering/README.md": "0:cb7c58a67bbda27c1832977008e48a31cda41babbce397d7f9d91d0840104ebe",
-          "engineering/harness.py": "0:de47d6b283bd715fd06fc39fe7370365d9714f6d67991f84f84c4544f7f2241e",
-          "engineering/test_harness.py": "0:2cc78e6a42a3b9b28d0fbeade1327076f7e4bb32882b1074b623c74f1957842b"
+          ".agents/skills/milestone-executor/references/workflow.md": "0:cdc46e6e6450838c35a6b3b9e7768b88231232679eacad341dbd312f6066e3d1",
+          "engineering/README.md": "0:cc5a0fb9fa8f13308cb5d0532bfd742e7e34a8fd1b0d02b61c3d26195ac4faa3",
+          "engineering/harness.py": "0:90bb29a68c7e0554365e426c53fb254b7fded60f2a5deab44796b91a1f289f6a",
+          "engineering/test_harness.py": "0:b5d0cb329df963b556d090f2765bcce1485a6e915dd00d282e8222bf3d350c66"
         },
-        "test_sha256": "9a21a14b3f29556c56ac3c120cdffff92d3f94ddf3bd53b77034af64e62bd2ed"
+        "test_sha256": "d61935dbe0d1ccd04122579fd8e5f6e04a5df46e0e8139df7b5014e839516a49"
       },
       {
-        "reviewer": "codex-independent-maintenance-judge",
+        "reviewer": "codex-independent-recovery-maintenance",
         "verdict": "REJECTED",
-        "evidence": "Referência de autorização em branco aceita e autorização omitida no handoff.",
+        "evidence": "O worker podia marcar PASS se o líder terminasse antes de um descendente que ainda escrevia no log.",
         "paths": {
-          ".agents/skills/milestone-executor/SKILL.md": "0:55d76828ff89c152a228ef68d83707ec2b5404618432f371f0fa3b888406c56c",
-          ".agents/skills/milestone-executor/references/workflow.md": "0:15271f0d5b522286ae3f63d2923301b90717058c3c9191c134237f998dc301f3",
-          "engineering/README.md": "0:efca05a4fda32992eb14616b04c82bf06dcc1feb5e72045a62d032c07f7f06c8",
-          "engineering/harness.py": "0:2ba3b5306ad5e77a889e7b184d5bcb94f6668f216c2f2f816ee690897e6263e4",
-          "engineering/test_harness.py": "0:f2f8ab1e42713a43df3208338d099dd02f88ff6fa46ebd81e45f2ecc8057990b"
+          ".agents/skills/milestone-executor/references/workflow.md": "0:cdc46e6e6450838c35a6b3b9e7768b88231232679eacad341dbd312f6066e3d1",
+          "engineering/README.md": "0:68b981b715b374ae4307bf0366d239f02fc5abc71be95c65cc5bd3c1aa743ece",
+          "engineering/harness.py": "0:3223f5ae949a14f3e69cf6c0663936ddae3640b62f1b55f6b6026af1176c6b1e",
+          "engineering/test_harness.py": "0:34d59f9dfe141ad22602b56be9400c5f0725bae95354cd29f6b7cf783f3412c8"
         },
-        "test_sha256": "0926bff0e3b88fc4144d331e971e7e85cd91bb98c64d70205b98d209d8529bac"
+        "test_sha256": "56e63b1a855c708e45ee4f0882229d19814458867d61990152c88c9636b40a53"
       },
       {
-        "reviewer": "codex-independent-maintenance-judge",
+        "reviewer": "codex-independent-recovery-maintenance",
         "verdict": "APPROVED",
-        "evidence": "Apliquei o diff à revisão-base em um clone descartável e confirmei o escopo e os hashes dos cinco arquivos. O SHA-256 do log confere e o log registra 12 testes aprovados. Reexecutei com sucesso os dois testes de regressão de manutenção e prazo. A manutenção exige parecer próprio, mantém os testes obrigatórios de R18 e preserva o parecer anterior do milestone para a retomada. O cálculo do prazo usa segundos de forma consistente. A renovação exige referência não vazia, expõe a autorização no handoff e permite uma única janela adicional com os contadores anteriores preservados. A documentação mantém a delegação do parecer em contexto independente e a aprovação humana do release.",
+        "evidence": "A base, os quatro caminhos do diff, os hashes dos arquivos e o SHA-256 do log canônico conferem com o handoff. O log registra 18 testes aprovados. As regressões em engineering/test_harness.py:267, :311 e :327 comprovam que a morte do chamador mantém o lock até o encerramento do check, que um descendente com a saída aberta impede PASS e que a manutenção interrompida consome uma tentativa e preserva a evidência parcial. Repeti de forma independente e sem alterar o workspace o caso em que o líder sai com código 0 e deixa um descendente ativo. O guardião preservou a saída parcial, retornou código nulo em 0,148 s e impediu a escrita tardia. Os testes de exclusão da exportação temporária, adulteração da evidência e bloqueio de aprovação por falha também passaram.",
         "paths": {
-          ".agents/skills/milestone-executor/SKILL.md": "0:55d76828ff89c152a228ef68d83707ec2b5404618432f371f0fa3b888406c56c",
-          ".agents/skills/milestone-executor/references/workflow.md": "0:15271f0d5b522286ae3f63d2923301b90717058c3c9191c134237f998dc301f3",
-          "engineering/README.md": "0:e9512cfee5cc32992c568eaf058717d6b810187c6ce382cb0b74c542c4f6a924",
-          "engineering/harness.py": "0:8abbb8d21ed646bcba54707643afdd8ebe70a64c4a712c5e79fd50664b3fdbca",
-          "engineering/test_harness.py": "0:ecd5af4591c4154408b9b10157048d8903735745def2030c0d5468e741a99f10"
+          ".agents/skills/milestone-executor/references/workflow.md": "0:cdc46e6e6450838c35a6b3b9e7768b88231232679eacad341dbd312f6066e3d1",
+          "engineering/README.md": "0:68b981b715b374ae4307bf0366d239f02fc5abc71be95c65cc5bd3c1aa743ece",
+          "engineering/harness.py": "0:2d2e7b9d81763624be35793dff0c3f23b2b1509bf429c2a15e728d8357bcf03c",
+          "engineering/test_harness.py": "0:e86d1f4611873d85e017ac54f4d0ed726287e18f28c54f17a46fbb7db463ab9d"
         },
-        "test_sha256": "5783eb50c23cc702521401dca9ef33f8758f88972ca076b0d15fdf7c263bd62b"
+        "test_sha256": "c0dc4a26c7d968f30475553b8ac9804a5dd80ee403239d572d6d87ebcf3c415c"
       }
     ],
     "paths": {
-      ".agents/skills/milestone-executor/SKILL.md": "0:55d76828ff89c152a228ef68d83707ec2b5404618432f371f0fa3b888406c56c",
-      ".agents/skills/milestone-executor/references/workflow.md": "0:15271f0d5b522286ae3f63d2923301b90717058c3c9191c134237f998dc301f3",
-      "engineering/README.md": "0:e9512cfee5cc32992c568eaf058717d6b810187c6ce382cb0b74c542c4f6a924",
-      "engineering/harness.py": "0:8abbb8d21ed646bcba54707643afdd8ebe70a64c4a712c5e79fd50664b3fdbca",
-      "engineering/test_harness.py": "0:ecd5af4591c4154408b9b10157048d8903735745def2030c0d5468e741a99f10"
+      ".agents/skills/milestone-executor/references/workflow.md": "0:cdc46e6e6450838c35a6b3b9e7768b88231232679eacad341dbd312f6066e3d1",
+      "engineering/README.md": "0:68b981b715b374ae4307bf0366d239f02fc5abc71be95c65cc5bd3c1aa743ece",
+      "engineering/harness.py": "0:2d2e7b9d81763624be35793dff0c3f23b2b1509bf429c2a15e728d8357bcf03c",
+      "engineering/test_harness.py": "0:e86d1f4611873d85e017ac54f4d0ed726287e18f28c54f17a46fbb7db463ab9d"
     }
   }
 }
