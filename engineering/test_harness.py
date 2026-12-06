@@ -7,6 +7,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 
 ENGINEERING = Path(__file__).resolve().parent
@@ -31,7 +32,9 @@ class HarnessTest(unittest.TestCase):
         self.git("commit", "-qm", "docs(foundation): criar cenário isolado")
         self.git("tag", "-a", "v1.0.0", "-m", "fixture")
         self.state = self.root / "engineering/state.json"
-        data = json.loads((ENGINEERING / "state.json").read_text())
+        saved_state = json.loads((ENGINEERING / "state.json").read_text())
+        # Fixture repositories never inherit worktree-bound maintenance receipts.
+        data = {field: saved_state[field] for field in ("schema", "limits", "milestones")}
         data["milestones"]["M0"]["release"]["commit"] = self.git("rev-parse", "HEAD")
         for key, milestone in data["milestones"].items():
             if key == "M0":
@@ -63,8 +66,7 @@ class HarnessTest(unittest.TestCase):
 
     def set_elapsed_minutes(self, minutes):
         data = json.loads(self.state.read_text())
-        started = dt.datetime.now(dt.timezone.utc) - dt.timedelta(minutes=minutes)
-        data["milestones"]["M1"]["started"] = started.isoformat()
+        data["milestones"]["M1"]["budget"] = {"used_seconds": minutes * 60, "active_at": None}
         self.state.write_text(json.dumps(data))
 
     def check(self, name, exit_code=0):
@@ -208,10 +210,138 @@ class HarnessTest(unittest.TestCase):
 
     def test_evidence_tampering_blocks_approval(self):
         self.start()
-        self.check("passed")
+        result = self.check("passed")
         self.cli("submit", "M1")
-        (self.sandbox / "passed").write_text("fabricated evidence\n")
+        Path(result["output"]).write_text("fabricated evidence\n")
         self.assertIn("artifact", self.review("PASS", code=2)["blocked"])
+
+    def test_evidence_survives_deleted_export(self):
+        self.start()
+        result = self.check("temporary-export")
+        (self.sandbox / "temporary-export").unlink()
+        stored = Path(result["output"])
+        self.assertTrue(stored.is_relative_to(self.root / ".git/engineering-evidence/objects"))
+        self.assertEqual(stored.read_text(), "fixture evidence\n")
+        self.cli("submit", "M1")
+        self.review("PASS")
+
+    def test_inactive_gap_does_not_exhaust_work_budget(self):
+        self.start()
+        self.set_elapsed_minutes(2)
+        self.cli("heartbeat", "M1")
+        data = json.loads(self.state.read_text())
+        budget = data["milestones"]["M1"]["budget"]
+        budget["active_at"] = (dt.datetime.now(dt.timezone.utc) - dt.timedelta(hours=12)).isoformat()
+        self.state.write_text(json.dumps(data))
+        pause = self.cli("pause", "M1")
+        self.assertEqual(pause["remaining_seconds"], 2520)
+        self.assertEqual(self.cli("heartbeat", "M1")["active"], True)
+        self.check("after-gap")
+        self.cli("submit", "M1")
+
+    def test_interrupted_check_preserves_partial_log_without_passing(self):
+        self.start()
+        self.check("older-pass")
+        data = json.loads(self.state.read_text())
+        item = data["milestones"]["M1"]
+        prior_used = item["budget"]["used_seconds"]
+        stage = self.root / ".git/engineering-evidence/staging/partial"
+        stage.write_text("partial evidence\n")
+        item["checks_run"] += 1
+        item["inflight_check"] = {
+            "id": "check", "snapshot": item["checks"]["check"]["snapshot"], "command": ["fixture"],
+            "started": (dt.datetime.now(dt.timezone.utc) - dt.timedelta(hours=3)).isoformat(),
+            "timeout": 30, "staging": str(stage),
+        }
+        self.state.write_text(json.dumps(data))
+        self.cli("next")
+        saved = json.loads(self.state.read_text())["milestones"]["M1"]
+        self.assertNotIn("inflight_check", saved)
+        self.assertEqual(saved["checks_run"], 2)
+        self.assertEqual(saved["budget"]["used_seconds"], prior_used + 30)
+        self.assertEqual(saved["checks"]["check"]["status"], "BLOCKED")
+        self.assertEqual(Path(saved["checks"]["check"]["output"]).read_text(), "partial evidence\n")
+        self.cli("submit", "M1")
+        self.review("PASS", code=2)
+
+    def test_killed_harness_cannot_release_lock_while_check_runs(self):
+        self.start()
+        data = json.loads(self.state.read_text())
+        data["limits"]["max_seconds_per_check"] = 4
+        self.state.write_text(json.dumps(data))
+        signal_file = self.sandbox / "check-started"
+        late_write = self.sandbox / "late-write"
+        code = (
+            "import sys,time; from pathlib import Path; "
+            "print('partial evidence',flush=True); Path(sys.argv[1]).touch(); "
+            "time.sleep(12); Path(sys.argv[2]).touch()"
+        )
+        command = [sys.executable, "-B", str(self.script), "run", "M1", "check",
+                   str(self.sandbox / "export"), "--", sys.executable, "-c", code,
+                   str(signal_file), str(late_write)]
+        process = subprocess.Popen(command, cwd=self.root, stdout=subprocess.DEVNULL)
+        try:
+            deadline = time.monotonic() + 5
+            while not signal_file.exists() and time.monotonic() < deadline:
+                time.sleep(0.025)
+            self.assertTrue(signal_file.exists(), "fixture check never started")
+            process.kill()
+            process.wait(timeout=5)
+            self.assertIn("still running", self.cli("next", code=2)["blocked"])
+            deadline = time.monotonic() + 6
+            while True:
+                response = subprocess.run([sys.executable, "-B", self.script, "next"],
+                                          cwd=self.root, text=True, capture_output=True)
+                if response.returncode == 0 or time.monotonic() >= deadline:
+                    break
+                time.sleep(0.1)
+            self.assertEqual(response.returncode, 0, response.stdout + response.stderr)
+            state = json.loads(self.state.read_text())["milestones"]["M1"]
+            self.assertEqual(state["checks_run"], 1)
+            self.assertNotIn("inflight_check", state)
+            self.assertFalse(late_write.exists())
+            receipt = state["checks"]["check"]
+            self.assertEqual(receipt["status"], "BLOCKED")
+            self.assertEqual(Path(receipt["output"]).read_text(), "partial evidence\n")
+        finally:
+            if process.poll() is None:
+                process.kill()
+                process.wait(timeout=5)
+
+    def test_check_cannot_pass_with_background_writers(self):
+        self.start()
+        late_write = self.sandbox / "late-descendant-write"
+        child = "import sys,time; time.sleep(1); open(sys.argv[1], 'w').write('late'); print('late')"
+        parent = (
+            "import subprocess,sys; "
+            "subprocess.Popen([sys.executable, '-c', sys.argv[1], sys.argv[2]]); "
+            "print('leader output', flush=True)"
+        )
+        result = self.cli("run", "M1", "check", self.sandbox / "export", "--",
+                          sys.executable, "-c", parent, child, late_write, code=1)
+        self.assertEqual(result["status"], "BLOCKED")
+        self.assertEqual(Path(result["output"]).read_text(), "leader output\n")
+        time.sleep(1.1)
+        self.assertFalse(late_write.exists())
+
+    def test_interrupted_maintenance_consumes_attempt_and_retains_evidence(self):
+        self.start()
+        self.script.write_text(self.script.read_text() + "\n")
+        self.cli("maintenance-open", "--reference", "authorized fixture", "engineering/harness.py")
+        data = json.loads(self.state.read_text())
+        stage = self.root / ".git/engineering-evidence/staging/maintenance-partial"
+        stage.parent.mkdir(parents=True)
+        stage.write_text("unfinished setup\n")
+        paths = {"engineering/harness.py": "0:" + hashlib.sha256(self.script.read_bytes()).hexdigest()}
+        data["maintenance"]["inflight"] = {"staging": str(stage), "paths": paths}
+        self.state.write_text(json.dumps(data))
+        self.assertEqual(self.cli("next")["status"], "OPEN")
+        record = json.loads(self.state.read_text())["maintenance"]
+        self.assertNotIn("inflight", record)
+        self.assertEqual(len(record["tests"]), 1)
+        self.assertIsNone(record["tests"][0]["exit_code"])
+        self.assertEqual(Path(record["tests"][0]["output"]).read_text(), "unfinished setup\n")
+        self.cli("maintenance-handoff", code=2)
 
     def test_approved_release_advances_next_milestone(self):
         self.start()

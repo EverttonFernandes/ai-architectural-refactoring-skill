@@ -8,9 +8,13 @@ import json
 import os
 from pathlib import Path
 import re
+import selectors
 import shutil
+import signal
 import subprocess
+import sys
 import tempfile
+import time
 
 ROOT = Path(__file__).resolve().parent.parent
 STATE = ROOT / "engineering/state.json"
@@ -20,6 +24,7 @@ STATUSES = DONE | {
     "BLOCKED", "WAITING_HUMAN_APPROVAL",
 }
 RESULTS = {"PASS", "FAIL", "BLOCKED"}
+HEARTBEAT_GRACE_SECONDS = 60
 SEMVER = re.compile(r"v(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)")
 COMMIT = re.compile(
     r"(feat|fix|refactor|docs|test|chore|build|ci|perf|style|revert)\([a-z0-9-]+\): \S.*"
@@ -54,6 +59,49 @@ def write(path, data):
 
 def clock():
     return dt.datetime.now(dt.timezone.utc)
+
+
+def evidence_store():
+    return Path(git("rev-parse", "--path-format=absolute", "--git-common-dir")) / "engineering-evidence"
+
+
+def evidence_dir(kind):
+    folder = evidence_store() / kind
+    folder.mkdir(parents=True, exist_ok=True, mode=0o700)
+    return folder
+
+
+def preserve_evidence(source):
+    contents = source.read_bytes()
+    digest = sha(contents)
+    target = evidence_dir("objects") / digest
+    if not target.exists():
+        with tempfile.NamedTemporaryFile(dir=target.parent, delete=False) as temp:
+            temp.write(contents)
+            temp.flush()
+            os.fsync(temp.fileno())
+        os.replace(temp.name, target)
+    require(sha(target.read_bytes()) == digest, "Stored evidence digest mismatch")
+    return {"output": str(target), "sha256": digest}
+
+
+def evidence_path(receipt):
+    digest = receipt["sha256"]
+    require(re.fullmatch(r"[0-9a-f]{64}", digest), "Invalid evidence digest")
+    stored = evidence_store() / "objects" / digest
+    path = stored if stored.is_file() else Path(receipt["output"])
+    require(path.is_file() and sha(path.read_bytes()) == digest,
+            "Validation artifact missing or changed")
+    return path
+
+
+def external_export(value):
+    path = Path(value)
+    require(path.is_absolute() and (not path.resolve().is_relative_to(ROOT)
+            or path.resolve().is_relative_to(evidence_store() / "runs")),
+            "Keep raw check output in a private evidence directory")
+    require(not os.path.lexists(path), "Evidence export already exists")
+    return path
 
 
 def scope_path(value):
@@ -199,15 +247,124 @@ def validation_ready(item):
                 and item["checks"][key]["snapshot"] == item["candidate"]
                 for key in item["required_checks"]), "Mandatory checks failed, missing, or stale")
     for key in item["required_checks"]:
-        evidence = item["checks"][key]
-        artifact = Path(evidence["output"])
-        require(artifact.is_file() and sha(artifact.read_bytes()) == evidence["sha256"],
-                f"Validation artifact missing or changed: {key}")
+        evidence_path(item["checks"][key])
+
+
+def new_budget():
+    return {"used_seconds": 0, "active_at": None}
+
+
+def elapsed_since(stamp):
+    return max(0, (clock() - dt.datetime.fromisoformat(stamp)).total_seconds())
 
 
 def remaining_seconds(state, item):
-    elapsed = (clock() - dt.datetime.fromisoformat(item["started"])).total_seconds()
+    budget = item.get("budget")
+    if budget is None:
+        # Legacy checkpoints have no reliable pause information. Require an
+        # explicitly authorized recovery window if the old deadline elapsed.
+        elapsed = elapsed_since(item["started"])
+    else:
+        elapsed = budget["used_seconds"]
+        if budget["active_at"]:
+            elapsed += min(HEARTBEAT_GRACE_SECONDS, elapsed_since(budget["active_at"]))
     return state["limits"]["max_minutes_per_run"] * 60 - elapsed
+
+
+def close_activity(item):
+    budget = item.get("budget")
+    if budget and budget["active_at"]:
+        budget["used_seconds"] += min(HEARTBEAT_GRACE_SECONDS, elapsed_since(budget["active_at"]))
+        budget["active_at"] = None
+
+
+def recover_check(item):
+    interrupted = item.get("inflight_check")
+    if not interrupted:
+        return
+    result = {"status": "BLOCKED", "exit_code": None, "snapshot": interrupted["snapshot"],
+              "command": interrupted["command"], "interrupted": True}
+    partial = Path(interrupted["staging"])
+    if partial.is_file():
+        result.update(preserve_evidence(partial))
+    item["checks"][interrupted["id"]] = result
+    item["history"].append({"check": interrupted["id"], **result})
+    if "budget" in item:
+        item["budget"]["used_seconds"] += min(interrupted["timeout"], elapsed_since(interrupted["started"]))
+    del item["inflight_check"]
+
+
+def stop_group(pid):
+    try:
+        os.killpg(pid, signal.SIGKILL)
+        return True
+    except ProcessLookupError:
+        return False
+
+
+def guarded_check(timeout, result_path, argv):
+    """Keep the lock and stream output until the bounded process group is shut down."""
+    code = None
+    try:
+        with subprocess.Popen(argv, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                              start_new_session=True) as child, selectors.DefaultSelector() as stream:
+            stream.register(child.stdout, selectors.EVENT_READ)
+            deadline = time.monotonic() + timeout
+            cleanup_deadline = None
+            try:
+                while True:
+                    now = time.monotonic()
+                    if cleanup_deadline is None:
+                        code = child.poll()
+                        if code is not None or now >= deadline:
+                            if stop_group(child.pid) or now >= deadline:
+                                code = None
+                            cleanup_deadline = now + 1
+                    if cleanup_deadline is not None and (not stream.get_map() or now >= cleanup_deadline):
+                        break
+                    # A quiet process still needs periodic deadline/exit checks.
+                    delay = min(0.05, max(0, (cleanup_deadline or deadline) - now))
+                    if not stream.get_map():
+                        time.sleep(delay)
+                        continue
+                    for key, _ in stream.select(delay):
+                        chunk = os.read(key.fd, 65536)
+                        if chunk:
+                            sys.stdout.buffer.write(chunk)
+                            sys.stdout.buffer.flush()
+                        else:
+                            stream.unregister(key.fileobj)
+            finally:
+                stop_group(child.pid)
+                child.wait()
+    except OSError as error:
+        print(f"Check could not start: {error}", file=sys.stderr)
+    write(Path(result_path), {"exit_code": code})
+    return 0
+
+
+def execute_bounded(argv, cwd, output, timeout, lock_fd):
+    receipt = Path(output.name + ".status")
+    command = [sys.executable, "-B", str(Path(__file__).resolve()), "_guarded-check",
+               str(timeout), str(receipt), *argv]
+    try:
+        worker = subprocess.run(command, cwd=cwd, stdout=output, stderr=subprocess.STDOUT,
+                                start_new_session=True, pass_fds=(lock_fd,))
+        return read(receipt)["exit_code"] if worker.returncode == 0 and receipt.is_file() else None
+    except OSError:
+        return None
+    finally:
+        receipt.unlink(missing_ok=True)
+
+
+def recover_maintenance(pending):
+    interrupted = pending.pop("inflight")
+    log = Path(interrupted["staging"])
+    result = {"exit_code": None, "paths": interrupted["paths"], "interrupted": True}
+    if log.is_file():
+        result.update(preserve_evidence(log))
+    pending.setdefault("tests", []).append(result)
+    pending["status"] = "OPEN"
 
 
 def make_bundle(args):
@@ -301,6 +458,7 @@ def maintenance_action(state, args):
         if args.resume_window is not None:
             require(args.resume_window.strip(), "Recovery window requires a nonblank authorization record")
         raw = raw_snapshot()
+        close_activity(item)
         state.setdefault("maintenance_history", [])
         if pending:
             state["maintenance_history"].append(pending)
@@ -326,37 +484,41 @@ def maintenance_action(state, args):
                                for report in pending.get("reviews", []))
         require(failed_tests + rejected_reviews < state["limits"]["max_attempts_per_failure"],
                 "Maintenance correction budget exhausted")
-        output = Path(args.output)
-        require(output.is_absolute() and not output.resolve().is_relative_to(ROOT),
-                "Use external evidence storage")
-        with tempfile.TemporaryDirectory(prefix="harness-maintenance-") as directory, output.open("xb") as log:
+        output = external_export(args.output)
+        with tempfile.TemporaryDirectory(prefix="harness-maintenance-") as directory, tempfile.NamedTemporaryFile(
+                dir=evidence_dir("staging"), delete=False) as log:
             sandbox = Path(directory) / "repo"
-            subprocess.run(["git", "clone", "--quiet", "--shared", "--no-tags", "--no-checkout",
-                            str(ROOT), str(sandbox)], check=True, timeout=60, stdout=log, stderr=subprocess.STDOUT)
-            subprocess.run(["git", "checkout", "--quiet", "--detach", raw["head"]], cwd=sandbox,
-                           check=True, timeout=60, stdout=log, stderr=subprocess.STDOUT)
-            for path in actual:
-                target = sandbox / path
-                target.parent.mkdir(parents=True, exist_ok=True)
-                shutil.copy2(ROOT / path, target)
-            try:
-                result = subprocess.run(["python3", "-B", "-m", "unittest", "discover", "-s",
-                                         "engineering", "-p", "test_*.py", "-v"], cwd=sandbox,
-                                        stdout=log, stderr=subprocess.STDOUT,
-                                        timeout=state["limits"]["max_seconds_per_check"])
-                exit_code = result.returncode
-            except subprocess.TimeoutExpired:
-                log.write(b"Maintenance test timed out.\n")
-                exit_code = None
+            pending["inflight"] = {"staging": log.name, "paths": actual}
+            write(STATE, state)
+            exit_code = execute_bounded(
+                ["git", "clone", "--quiet", "--shared", "--no-tags", "--no-checkout",
+                 str(ROOT), str(sandbox)], ROOT, log, 60, args.lock_fd)
+            if exit_code == 0:
+                exit_code = execute_bounded(["git", "checkout", "--quiet", "--detach", raw["head"]],
+                                            sandbox, log, 60, args.lock_fd)
+            if exit_code == 0:
+                for path in actual:
+                    target = sandbox / path
+                    target.parent.mkdir(parents=True, exist_ok=True)
+                    shutil.copy2(ROOT / path, target)
+                exit_code = execute_bounded(
+                    ["python3", "-B", "-m", "unittest", "discover", "-s", "engineering", "-p", "test_*.py", "-v"],
+                    sandbox, log, state["limits"]["max_seconds_per_check"], args.lock_fd)
         require(raw_snapshot() == raw, "Worktree changed during isolated maintenance tests")
-        test = {"output": str(output), "sha256": sha(output.read_bytes()), "exit_code": exit_code, "paths": actual}
-        pending.setdefault("tests", []).append(test)
+        test = {**preserve_evidence(Path(log.name)), "exit_code": exit_code, "paths": actual}
+        del pending["inflight"]
         pending["status"] = "TESTED" if exit_code == 0 else "OPEN"
+        pending.setdefault("tests", []).append(test)
+        # Export is optional provenance convenience; the canonical log was stored first.
+        write(STATE, state)
+        with output.open("xb") as copy:
+            copy.write(evidence_path(test).read_bytes())
+        Path(log.name).unlink()
         return {"status": pending["status"], "test": test}
     require(pending["status"] == "TESTED", "Isolated maintenance tests must pass first")
     evidence = pending["tests"][-1]
-    require(evidence["paths"] == actual and sha(Path(evidence["output"]).read_bytes()) == evidence["sha256"],
-            "Maintenance candidate or evidence changed")
+    require(evidence["paths"] == actual, "Maintenance candidate changed")
+    evidence_path(evidence)
     if args.command == "maintenance-handoff":
         return {"milestone": key, "reference": pending["reference"], "base": raw["head"],
                 "scope": pending["scope"], "test": evidence,
@@ -381,6 +543,7 @@ def maintenance_action(state, args):
         item["history"].append({"run_interrupted_by_maintenance": item["started"],
                                 "authorization": authorization, "resumed": clock().isoformat()})
         item["started"] = item["history"][-1]["resumed"]
+        item["budget"] = new_budget()
     item["history"].append({"maintenance": actual, "evidence": evidence, "maintenance_review": report,
                             "resume_status": pending["resume_status"],
                             "excluded_checkpoint_paths": excluded_checkpoint_paths})
@@ -391,6 +554,8 @@ def maintenance_action(state, args):
 def handle(state, args):
     key, item = current(state)
     command = args.command
+    if command == "evidence-dir":
+        return {"path": str(evidence_dir("runs"))}
     if command.startswith("maintenance-"):
         return maintenance_action(state, args)
     maintenance = state.get("maintenance")
@@ -416,6 +581,13 @@ def handle(state, args):
         return {"commits": subjects}
     require(item is not None and key == getattr(args, "milestone", key), "Only the next eligible milestone can change")
     status = item["status"]
+    if command in {"heartbeat", "pause"}:
+        require(status == "IN_PROGRESS" and "budget" in item, "No active milestone budget")
+        close_activity(item)
+        if command == "heartbeat":
+            require(remaining_seconds(state, item) > 0, "Execution time budget exhausted")
+            item["budget"]["active_at"] = clock().isoformat()
+        return {"remaining_seconds": remaining_seconds(state, item), "active": command == "heartbeat"}
     if command == "approve":
         require(bool(args.reference.strip() and args.scope.strip()), "Human reference and scope are required")
         expected = {"start": {"PENDING", "WAITING_HUMAN_APPROVAL"},
@@ -446,7 +618,7 @@ def handle(state, args):
                 "Keep the state and acceptance plan outside the implementation scope")
         item.update(status="IN_PROGRESS", started=clock().isoformat(), checkpoint=snapshot(),
                     scope=paths, criteria=plan["criteria"], required_checks=plan["checks"],
-                    executor=plan["executor"], checks={}, checks_run=0)
+                    executor=plan["executor"], checks={}, checks_run=0, budget=new_budget())
     elif command == "run":
         require(status == "IN_PROGRESS" and args.id in item["required_checks"], "Check is not in the active plan")
         limits = state["limits"]
@@ -456,30 +628,38 @@ def handle(state, args):
         check_scope(item, snapshot())
         argv = args.argv
         require(bool(argv and argv[0] != "--"), "A reviewed argument vector is required")
-        output_file = Path(args.output)
-        require(output_file.is_absolute() and not output_file.resolve().is_relative_to(ROOT),
-                "Keep raw check output in a separate evidence directory")
+        output_file = external_export(args.output)
+        cwd = ROOT / scope_path(args.cwd) if args.cwd != "." else ROOT
         before = fingerprint()
-        item["checks_run"] += 1
-        with output_file.open("xb") as output:
-            try:
-                result = subprocess.run(argv, cwd=(ROOT / scope_path(args.cwd)) if args.cwd != "." else ROOT,
-                                        stdout=output, stderr=subprocess.STDOUT,
-                                        timeout=min(remaining, limits["max_seconds_per_check"]))
-                code = result.returncode
-            except (subprocess.TimeoutExpired, OSError):
-                code = None
+        close_activity(item)
+        timeout = min(remaining_seconds(state, item), limits["max_seconds_per_check"])
+        require(timeout > 0, "Execution time budget exhausted")
+        with tempfile.NamedTemporaryFile(dir=evidence_dir("staging"), delete=False) as output:
+            item["checks_run"] += 1
+            item["inflight_check"] = {"id": args.id, "snapshot": before, "command": argv,
+                                      "started": clock().isoformat(), "timeout": timeout, "staging": output.name}
+            write(STATE, state)
+            began = time.monotonic()
+            code = execute_bounded(argv, cwd, output, timeout, args.lock_fd)
+            duration = time.monotonic() - began
         after = fingerprint()
         result = {"status": "BLOCKED" if code is None or before != after else "PASS" if code == 0 else "FAIL",
-                  "exit_code": code, "snapshot": after, "command": argv,
-                  "output": str(output_file), "sha256": sha(output_file.read_bytes())}
+                  "exit_code": code, "snapshot": after, "command": argv, **preserve_evidence(Path(output.name))}
+        if "budget" in item:
+            item["budget"]["used_seconds"] += duration
+        del item["inflight_check"]
         item["checks"][args.id] = result
         item["history"].append({"check": args.id, **result})
+        write(STATE, state)
+        with output_file.open("xb") as copy:
+            copy.write(evidence_path(result).read_bytes())
+        Path(output.name).unlink()
         return result
     elif command == "submit":
         require(status == "IN_PROGRESS", "No implementation to submit")
         require(remaining_seconds(state, item) > 0, "Execution time budget exhausted")
         check_scope(item, snapshot())
+        close_activity(item)
         item.update(candidate=fingerprint(), reviewed_snapshot=snapshot(), status="VALIDATING")
     elif command == "handoff":
         require(status == "VALIDATING", "No candidate awaiting review")
@@ -584,6 +764,7 @@ def handle(state, args):
         item.update(status="WAITING_HUMAN_APPROVAL", waiting=args.gate)
     elif command == "block":
         require(status not in DONE, "Cannot block completed work")
+        close_activity(item)
         item.update(status="BLOCKED", blocker=args.reason, resume_status=status)
     elif command == "unblock":
         require(status == "BLOCKED", "Milestone is not blocked")
@@ -602,9 +783,11 @@ def parser():
     open_maintenance.add_argument("paths", nargs="+")
     commands.add_parser("maintenance-test").add_argument("output")
     commands.add_parser("maintenance-handoff")
+    commands.add_parser("evidence-dir")
     commands.add_parser("maintenance-review").add_argument("report")
     for name in ("next", "check", "handoff", "bundle", "skills", "commits", "approve", "start", "run",
-                 "submit", "review", "correct", "repair", "wait", "block", "unblock", "resubmit", "release"):
+                 "submit", "review", "correct", "repair", "wait", "block", "unblock", "resubmit", "release",
+                 "heartbeat", "pause"):
         cmd = commands.add_parser(name)
         if name in {"next", "check", "handoff"}:
             continue
@@ -647,9 +830,21 @@ def main():
     try:
         lock = Path(git("rev-parse", "--absolute-git-dir")) / "engineering-harness.lock"
         with lock.open("a") as handle_lock:
-            fcntl.flock(handle_lock, fcntl.LOCK_EX)
+            try:
+                fcntl.flock(handle_lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except BlockingIOError as error:
+                raise ValueError("Harness or an interrupted check is still running; retry when its deadline completes") from error
+            args.lock_fd = handle_lock.fileno()
             state = read(STATE)
             validate(state)
+            pending = state.get("maintenance")
+            if pending and pending.get("inflight"):
+                recover_maintenance(pending)
+                write(STATE, state)
+            _, item = current(state)
+            if item and item.get("inflight_check"):
+                recover_check(item)
+                write(STATE, state)
             before = json.dumps(state, sort_keys=True)
             result = handle(state, args)
             validate(state)
@@ -663,4 +858,6 @@ def main():
 
 
 if __name__ == "__main__":
+    if len(sys.argv) > 4 and sys.argv[1] == "_guarded-check":
+        raise SystemExit(guarded_check(float(sys.argv[2]), sys.argv[3], sys.argv[4:]))
     raise SystemExit(main())
