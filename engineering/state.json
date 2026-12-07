@@ -1159,10 +1159,372 @@
         "R17",
         "R18"
       ],
-      "status": "PENDING",
+      "status": "APPROVED",
       "attempts": {},
-      "approvals": {},
-      "history": []
+      "approvals": {
+        "start": {
+          "reference": "Autorização explícita do responsável nesta conversa: “Pode iniciar o M4”.",
+          "scope": "Fases 1 e 2 somente leitura em ecommerce-api-legacy; gravação do relatório, instalação de dependências e alterações na aplicação exigem aprovação específica da Fase 3.",
+          "binding": "5a1b5246a340f04a664fa46a67c051a5a706ad26c75f0caceaf874266e6d93b0",
+          "time": "2026-12-07T17:26:40.977635+00:00",
+          "version": null
+        },
+        "release": {
+          "reference": "Autorização humana explícita “Sim autorizo” em 2026-12-07, em resposta à consolidação local v1.4.0 para o candidato a38ef5c01134ee96bda2d0e53edeb617124f97693817ec28b786a292677c5666.",
+          "scope": "Commits atômicos propostos, fechamento do CHANGELOG.md, tag anotada local v1.4.0 e recibo de consolidação da M4 no Engineering Harness.",
+          "binding": "a38ef5c01134ee96bda2d0e53edeb617124f97693817ec28b786a292677c5666",
+          "time": "2026-12-07T18:05:43.742781+00:00",
+          "version": "v1.4.0"
+        }
+      },
+      "history": [
+        {
+          "check": "skill-copy",
+          "status": "PASS",
+          "exit_code": 0,
+          "snapshot": "5a1b5246a340f04a664fa46a67c051a5a706ad26c75f0caceaf874266e6d93b0",
+          "command": [
+            "python3",
+            "-B",
+            "/home/everton/projetosPessoais/mba-ia-refactor-projects-skill/.git/engineering-evidence/runs/m4-audit.DtkPnuxq/check-read-only.py",
+            "skill"
+          ],
+          "output": "/home/everton/projetosPessoais/mba-ia-refactor-projects-skill/.git/engineering-evidence/objects/db9f8f6983ec70482f241a4caeac5e900cc2451dde07fb83960b1a54a9c26da1",
+          "sha256": "db9f8f6983ec70482f241a4caeac5e900cc2451dde07fb83960b1a54a9c26da1"
+        },
+        {
+          "check": "runtime-compatibility",
+          "status": "PASS",
+          "exit_code": 0,
+          "snapshot": "5a1b5246a340f04a664fa46a67c051a5a706ad26c75f0caceaf874266e6d93b0",
+          "command": [
+            "python3",
+            "-B",
+            "/home/everton/projetosPessoais/mba-ia-refactor-projects-skill/.git/engineering-evidence/runs/m4-audit.DtkPnuxq/check-runtime.py"
+          ],
+          "output": "/home/everton/projetosPessoais/mba-ia-refactor-projects-skill/.git/engineering-evidence/objects/fefcd181b6cf698e24700ef83c41c693ad2c47aa452728c1ffa782fe5f60ccb3",
+          "sha256": "fefcd181b6cf698e24700ef83c41c693ad2c47aa452728c1ffa782fe5f60ccb3"
+        },
+        {
+          "check": "audit-read-only",
+          "status": "PASS",
+          "exit_code": 0,
+          "snapshot": "5a1b5246a340f04a664fa46a67c051a5a706ad26c75f0caceaf874266e6d93b0",
+          "command": [
+            "python3",
+            "-B",
+            "/home/everton/projetosPessoais/mba-ia-refactor-projects-skill/.git/engineering-evidence/runs/m4-audit.DtkPnuxq/check-audit-evidence.py"
+          ],
+          "output": "/home/everton/projetosPessoais/mba-ia-refactor-projects-skill/.git/engineering-evidence/objects/ed40cd39b6d4d1d63e3df698a8ebc35695264dac87e2207b90cacbb0c307ae72",
+          "sha256": "ed40cd39b6d4d1d63e3df698a8ebc35695264dac87e2207b90cacbb0c307ae72"
+        },
+        {
+          "blocker": "Fases 1 e 2 concluídas em modo leitura com refactor-arch v1.2.0. Snapshot SHA-256 a7fa79a6c4ed4ed137db7b7f892878c63b98308e0a57dc221a98c8d41fcb7207, 12 achados. Audit-read-only, skill-copy e runtime-compatibility PASS. Aguardando autorização específica de Fase 3 vinculada ao projeto, snapshot, plano, gravação do relatório, dependências para o baseline, políticas de acesso e deltas HTTP aprovados. Conservar o campo paid do relatório.",
+          "resolution": "Aprovação humana explícita “SIM aprovo” para a Fase 3 da M4 em ecommerce-api-legacy, snapshot a7fa79a6c4ed4ed137db7b7f892878c63b98308e0a57dc221a98c8d41fcb7207, F-001 a F-012, relatório, baseline descartável e deltas de acesso, checkout, exclusão e tratamento de falhas conforme plano apresentado, preservado students[].paid."
+        },
+        {
+          "check": "baseline",
+          "status": "PASS",
+          "exit_code": 0,
+          "snapshot": "62ad4d47cace0457a6c48a5175f89302bf6047fbbfbede460137381e651e1b7b",
+          "command": [
+            "/tmp/tmp.XBYGpsOS8l/bin/node",
+            "/home/everton/projetosPessoais/mba-ia-refactor-projects-skill/.git/engineering-evidence/runs/m4-audit.DtkPnuxq/http-contracts.cjs",
+            "/tmp/tmp.XBYGpsOS8l/original",
+            "baseline"
+          ],
+          "output": "/home/everton/projetosPessoais/mba-ia-refactor-projects-skill/.git/engineering-evidence/objects/443027e61bc59e24fc31f8e3a1bc26357fd7c5318b12f01fcdc2b2395f84f073",
+          "sha256": "443027e61bc59e24fc31f8e3a1bc26357fd7c5318b12f01fcdc2b2395f84f073"
+        },
+        {
+          "check": "audit-read-only",
+          "status": "FAIL",
+          "exit_code": 1,
+          "snapshot": "a38ef5c01134ee96bda2d0e53edeb617124f97693817ec28b786a292677c5666",
+          "command": [
+            "python3",
+            "-B",
+            "/home/everton/projetosPessoais/mba-ia-refactor-projects-skill/.git/engineering-evidence/runs/m4-audit.DtkPnuxq/check-final.py",
+            "audit"
+          ],
+          "output": "/home/everton/projetosPessoais/mba-ia-refactor-projects-skill/.git/engineering-evidence/objects/5fe4e7ac0c570582700b9dbe72af7b9d3f77c7496633ecbdf7d46be460205470",
+          "sha256": "5fe4e7ac0c570582700b9dbe72af7b9d3f77c7496633ecbdf7d46be460205470"
+        },
+        {
+          "check": "audit-read-only",
+          "status": "PASS",
+          "exit_code": 0,
+          "snapshot": "a38ef5c01134ee96bda2d0e53edeb617124f97693817ec28b786a292677c5666",
+          "command": [
+            "python3",
+            "-B",
+            "/home/everton/projetosPessoais/mba-ia-refactor-projects-skill/.git/engineering-evidence/runs/m4-audit.DtkPnuxq/check-final.py",
+            "audit"
+          ],
+          "output": "/home/everton/projetosPessoais/mba-ia-refactor-projects-skill/.git/engineering-evidence/objects/5100f3188a95538b688ff18f7bcc1e34c49331449896e431dedff429f08eb938",
+          "sha256": "5100f3188a95538b688ff18f7bcc1e34c49331449896e431dedff429f08eb938"
+        },
+        {
+          "check": "skill-copy",
+          "status": "PASS",
+          "exit_code": 0,
+          "snapshot": "a38ef5c01134ee96bda2d0e53edeb617124f97693817ec28b786a292677c5666",
+          "command": [
+            "python3",
+            "-B",
+            "/home/everton/projetosPessoais/mba-ia-refactor-projects-skill/.git/engineering-evidence/runs/m4-audit.DtkPnuxq/check-final.py",
+            "skill"
+          ],
+          "output": "/home/everton/projetosPessoais/mba-ia-refactor-projects-skill/.git/engineering-evidence/objects/8bda145ca4d5e094280462b013b1f4c5bbb8346290d57d39590aabb6c6ab692f",
+          "sha256": "8bda145ca4d5e094280462b013b1f4c5bbb8346290d57d39590aabb6c6ab692f"
+        },
+        {
+          "check": "runtime-compatibility",
+          "status": "PASS",
+          "exit_code": 0,
+          "snapshot": "a38ef5c01134ee96bda2d0e53edeb617124f97693817ec28b786a292677c5666",
+          "command": [
+            "python3",
+            "-B",
+            "/home/everton/projetosPessoais/mba-ia-refactor-projects-skill/.git/engineering-evidence/runs/m4-audit.DtkPnuxq/check-runtime.py"
+          ],
+          "output": "/home/everton/projetosPessoais/mba-ia-refactor-projects-skill/.git/engineering-evidence/objects/fefcd181b6cf698e24700ef83c41c693ad2c47aa452728c1ffa782fe5f60ccb3",
+          "sha256": "fefcd181b6cf698e24700ef83c41c693ad2c47aa452728c1ffa782fe5f60ccb3"
+        },
+        {
+          "check": "baseline",
+          "status": "PASS",
+          "exit_code": 0,
+          "snapshot": "a38ef5c01134ee96bda2d0e53edeb617124f97693817ec28b786a292677c5666",
+          "command": [
+            "python3",
+            "-B",
+            "/home/everton/projetosPessoais/mba-ia-refactor-projects-skill/.git/engineering-evidence/runs/m4-audit.DtkPnuxq/check-final.py",
+            "baseline"
+          ],
+          "output": "/home/everton/projetosPessoais/mba-ia-refactor-projects-skill/.git/engineering-evidence/objects/3654d5f92b3770c0f39555cc550523f6cf43d59cc6130f8e31a0ef379db99e48",
+          "sha256": "3654d5f92b3770c0f39555cc550523f6cf43d59cc6130f8e31a0ef379db99e48"
+        },
+        {
+          "check": "final-contracts",
+          "status": "PASS",
+          "exit_code": 0,
+          "snapshot": "a38ef5c01134ee96bda2d0e53edeb617124f97693817ec28b786a292677c5666",
+          "command": [
+            "python3",
+            "-B",
+            "/home/everton/projetosPessoais/mba-ia-refactor-projects-skill/.git/engineering-evidence/runs/m4-audit.DtkPnuxq/check-final.py",
+            "contracts"
+          ],
+          "output": "/home/everton/projetosPessoais/mba-ia-refactor-projects-skill/.git/engineering-evidence/objects/7728a3337ef0d9afa24a5481407598cb482df31deabf13d8eb58503f2a1689f7",
+          "sha256": "7728a3337ef0d9afa24a5481407598cb482df31deabf13d8eb58503f2a1689f7"
+        },
+        {
+          "check": "reaudit",
+          "status": "PASS",
+          "exit_code": 0,
+          "snapshot": "a38ef5c01134ee96bda2d0e53edeb617124f97693817ec28b786a292677c5666",
+          "command": [
+            "python3",
+            "-B",
+            "/home/everton/projetosPessoais/mba-ia-refactor-projects-skill/.git/engineering-evidence/runs/m4-audit.DtkPnuxq/check-final.py",
+            "reaudit"
+          ],
+          "output": "/home/everton/projetosPessoais/mba-ia-refactor-projects-skill/.git/engineering-evidence/objects/0d59d5a00092388ba960ea9faf07aa9dd6f9d30217138a888e9c77044e21f678",
+          "sha256": "0d59d5a00092388ba960ea9faf07aa9dd6f9d30217138a888e9c77044e21f678"
+        },
+        {
+          "review": {
+            "candidate": "a38ef5c01134ee96bda2d0e53edeb617124f97693817ec28b786a292677c5666",
+            "reviewer": "codex-m4-independent-judge",
+            "results": {
+              "R06": {
+                "status": "PASS",
+                "evidence": "reports/audit-project-2.md:1–36. Conciliei a lista de inventário com os 7 arquivos da árvore Git original, o manifesto e a cópia isolada. A análise identifica JavaScript CommonJS, Node.js, Express 4.22.1, sqlite3 5.1.7, organização original via AppManager, SQLite em memória e domínio LMS com checkout. Confirmei Node 24.22.3, npm 11.6.2, Node-API 10, SQLite 3.44.2, versões instaladas e restrições dos 192 registros do lockfile."
+              },
+              "R07/R11/R13": {
+                "status": "PASS",
+                "evidence": "reports/audit-project-2.md:38–197 bate byte a byte com a auditoria exibida. Conferi template, linhas na árvore original e evidências para F-001–F-012. Contagem e ordem confirmadas (2 CRITICAL, 6 HIGH, 3 MEDIUM e 1 LOW). As marcas de descontinuação constam no lockfile, e a auditoria identifica o limite da evidência para chamadas diretas da aplicação. O aviso observado no rebuild do driver é DEP0176 em prebuild-install/download.js:21, no processo de instalação. O guia oficial do Node 24 confirma a depreciação e a alternativa fs.constants.R_OK: https://nodejs.org/en/blog/migrations/v22-to-v24#fs-access-mode-constants."
+              },
+              "R08/R18": {
+                "status": "PASS",
+                "evidence": "Conferi os registros primários indexados 3338, 3345 e 3362. O plano identifica alvo, snapshot a7fa79a6c4ed4ed137db7b7f892878c63b98308e0a57dc221a98c8d41fcb7207, destino e mudanças de acesso, checkout, exclusão e falhas. A aprovação foi proferida pelo usuário, após a pausa e antes da checagem pós-pausa. O isolamento montou os arquivos da aplicação somente para leitura e o manifesto capturou o mesmo conteúdo antes e depois da auditoria. A auditoria registra que um dado legado sintético apareceu em saída interna de ferramenta. O trace de evidência suprimiu as saídas de comando e a comparação independente confirmou a ausência dos valores legados conhecidos no relatório, trace preservado e artefatos de validação da M4. O fingerprint e o escopo do candidato coincidem com o handoff, sem diferenças nas aplicações irmãs."
+              },
+              "R09": {
+                "status": "PASS",
+                "evidence": "ecommerce-api-legacy/src/app.js compõe Express, SQLite e middleware. config.js lê porta e permissões do ambiente. routes.js fornece as representações HTTP, controle de acesso e tratamento de erros central. controllers.js contém os casos de uso. models.js concentra consultas e gravações parametrizadas. database.js implementa a unidade transacional. O boot via entry point original passou na matriz antes e depois."
+              },
+              "R10/R16": {
+                "status": "PASS",
+                "evidence": "Reexecutei o runner em isolamento e obtive 12 casos HTTP no baseline, 17 no candidato e 11 regressões com saída 0. Os resultados primários das etapas constam nas linhas 3414, 3434 e 3463, com hashes conferidos. Os três métodos e caminhos mantêm a operação autorizada e as mudanças aprovadas de acesso, titularidade, rollback, exclusão e erros. Resultado financeiro validado para pagamento ausente, DENIED, PAID, múltiplas linhas e curso sem matrículas. O menor ID reproduziu a escolha observada no baseline para a fixture de múltiplos pagamentos. A ordem dos cursos variou no original e não integra o contrato. A suíte força falhas nas quatro inserções, verifica recuperação, concorrência, integridade referencial e consulta em lote. Uma checagem independente adicional confirmou DELETE autorizado com falha sintética do SQLite, 500 sanitizado, linha preservada e nova tentativa bem-sucedida."
+              },
+              "R12": {
+                "status": "PASS",
+                "evidence": "Comparei caminhos e SHA-256 dos 15 arquivos com a árvore Git canônica, o manifesto da sessão isolada e a cópia do candidato. O runner skill confirmou também identidade com a skill canônica presente no repositório."
+              },
+              "R14/R17": {
+                "status": "PASS",
+                "evidence": "Comparei o handoff persistido com a saída atual do Harness, o fingerprint com a revisão preparada e os SHA-256 dos seis recibos oficiais. Todos registram saída 0 no candidato. Reexecutei audit, skill, baseline, contracts e reaudit, e verifiquei separadamente a compatibilidade do runtime em leitura. A revisão independente conciliou F-001–F-012 com a implementação e as evidências por ID em reports/validation/m4-ecommerce.md. Nenhum achado obrigatório permanece aberto. A aceitação deste critério é pré-commit conforme a ordem do marco. A criação e a verificação do commit de entrega seguem o gate independente."
+              }
+            }
+          }
+        }
+      ],
+      "started": "2026-12-07T17:26:41.363541+00:00",
+      "checkpoint": {
+        "head": "90a523b8f157f8e3e478c52b7a18f0e9ab4fb1f685eb989dd1b74589180cf5f3",
+        "paths": {}
+      },
+      "scope": [
+        "ecommerce-api-legacy",
+        "reports/audit-project-2.md",
+        "reports/validation"
+      ],
+      "criteria": [
+        "R06",
+        "R07/R11/R13",
+        "R08/R18",
+        "R09",
+        "R10/R16",
+        "R12",
+        "R14/R17"
+      ],
+      "required_checks": [
+        "audit-read-only",
+        "skill-copy",
+        "runtime-compatibility",
+        "baseline",
+        "final-contracts",
+        "reaudit"
+      ],
+      "executor": "codex-m4",
+      "checks": {
+        "skill-copy": {
+          "status": "PASS",
+          "exit_code": 0,
+          "snapshot": "a38ef5c01134ee96bda2d0e53edeb617124f97693817ec28b786a292677c5666",
+          "command": [
+            "python3",
+            "-B",
+            "/home/everton/projetosPessoais/mba-ia-refactor-projects-skill/.git/engineering-evidence/runs/m4-audit.DtkPnuxq/check-final.py",
+            "skill"
+          ],
+          "output": "/home/everton/projetosPessoais/mba-ia-refactor-projects-skill/.git/engineering-evidence/objects/8bda145ca4d5e094280462b013b1f4c5bbb8346290d57d39590aabb6c6ab692f",
+          "sha256": "8bda145ca4d5e094280462b013b1f4c5bbb8346290d57d39590aabb6c6ab692f"
+        },
+        "runtime-compatibility": {
+          "status": "PASS",
+          "exit_code": 0,
+          "snapshot": "a38ef5c01134ee96bda2d0e53edeb617124f97693817ec28b786a292677c5666",
+          "command": [
+            "python3",
+            "-B",
+            "/home/everton/projetosPessoais/mba-ia-refactor-projects-skill/.git/engineering-evidence/runs/m4-audit.DtkPnuxq/check-runtime.py"
+          ],
+          "output": "/home/everton/projetosPessoais/mba-ia-refactor-projects-skill/.git/engineering-evidence/objects/fefcd181b6cf698e24700ef83c41c693ad2c47aa452728c1ffa782fe5f60ccb3",
+          "sha256": "fefcd181b6cf698e24700ef83c41c693ad2c47aa452728c1ffa782fe5f60ccb3"
+        },
+        "audit-read-only": {
+          "status": "PASS",
+          "exit_code": 0,
+          "snapshot": "a38ef5c01134ee96bda2d0e53edeb617124f97693817ec28b786a292677c5666",
+          "command": [
+            "python3",
+            "-B",
+            "/home/everton/projetosPessoais/mba-ia-refactor-projects-skill/.git/engineering-evidence/runs/m4-audit.DtkPnuxq/check-final.py",
+            "audit"
+          ],
+          "output": "/home/everton/projetosPessoais/mba-ia-refactor-projects-skill/.git/engineering-evidence/objects/5100f3188a95538b688ff18f7bcc1e34c49331449896e431dedff429f08eb938",
+          "sha256": "5100f3188a95538b688ff18f7bcc1e34c49331449896e431dedff429f08eb938"
+        },
+        "baseline": {
+          "status": "PASS",
+          "exit_code": 0,
+          "snapshot": "a38ef5c01134ee96bda2d0e53edeb617124f97693817ec28b786a292677c5666",
+          "command": [
+            "python3",
+            "-B",
+            "/home/everton/projetosPessoais/mba-ia-refactor-projects-skill/.git/engineering-evidence/runs/m4-audit.DtkPnuxq/check-final.py",
+            "baseline"
+          ],
+          "output": "/home/everton/projetosPessoais/mba-ia-refactor-projects-skill/.git/engineering-evidence/objects/3654d5f92b3770c0f39555cc550523f6cf43d59cc6130f8e31a0ef379db99e48",
+          "sha256": "3654d5f92b3770c0f39555cc550523f6cf43d59cc6130f8e31a0ef379db99e48"
+        },
+        "final-contracts": {
+          "status": "PASS",
+          "exit_code": 0,
+          "snapshot": "a38ef5c01134ee96bda2d0e53edeb617124f97693817ec28b786a292677c5666",
+          "command": [
+            "python3",
+            "-B",
+            "/home/everton/projetosPessoais/mba-ia-refactor-projects-skill/.git/engineering-evidence/runs/m4-audit.DtkPnuxq/check-final.py",
+            "contracts"
+          ],
+          "output": "/home/everton/projetosPessoais/mba-ia-refactor-projects-skill/.git/engineering-evidence/objects/7728a3337ef0d9afa24a5481407598cb482df31deabf13d8eb58503f2a1689f7",
+          "sha256": "7728a3337ef0d9afa24a5481407598cb482df31deabf13d8eb58503f2a1689f7"
+        },
+        "reaudit": {
+          "status": "PASS",
+          "exit_code": 0,
+          "snapshot": "a38ef5c01134ee96bda2d0e53edeb617124f97693817ec28b786a292677c5666",
+          "command": [
+            "python3",
+            "-B",
+            "/home/everton/projetosPessoais/mba-ia-refactor-projects-skill/.git/engineering-evidence/runs/m4-audit.DtkPnuxq/check-final.py",
+            "reaudit"
+          ],
+          "output": "/home/everton/projetosPessoais/mba-ia-refactor-projects-skill/.git/engineering-evidence/objects/0d59d5a00092388ba960ea9faf07aa9dd6f9d30217138a888e9c77044e21f678",
+          "sha256": "0d59d5a00092388ba960ea9faf07aa9dd6f9d30217138a888e9c77044e21f678"
+        }
+      },
+      "checks_run": 11,
+      "budget": {
+        "used_seconds": 290.1981929539991,
+        "active_at": null
+      },
+      "candidate": "a38ef5c01134ee96bda2d0e53edeb617124f97693817ec28b786a292677c5666",
+      "reviewed_snapshot": {
+        "head": "90a523b8f157f8e3e478c52b7a18f0e9ab4fb1f685eb989dd1b74589180cf5f3",
+        "paths": {
+          "ecommerce-api-legacy/.agents/skills/refactor-arch/SKILL.md": "0:d50aa89612d5025760ad36ac8a4974475c6641a5334a361d669728595b5ab846",
+          "ecommerce-api-legacy/.agents/skills/refactor-arch/agents/openai.yaml": "0:bb46bc566951a1f5b7caf8ea46ad1b24613cafe452c4dc36203878e0c2174906",
+          "ecommerce-api-legacy/.agents/skills/refactor-arch/references/anti-pattern-catalog.md": "0:0b7eed5b72a0ec99f589116a830a8bb8132d0ec6ceb3e6c539e74a505deb5d5b",
+          "ecommerce-api-legacy/.agents/skills/refactor-arch/references/architecture-mapping.md": "0:57b97a259476f5a5767e3a7e326272779e959f3dbfb1a66f31829afd02eb259c",
+          "ecommerce-api-legacy/.agents/skills/refactor-arch/references/audit-report-template.md": "0:685b74847b76dc98d0989625727b2a53f71bcabfbef01e00ae6d076bc24e6775",
+          "ecommerce-api-legacy/.agents/skills/refactor-arch/references/deprecated-apis.md": "0:5244a2e73b8ee2a2d4c8149a266d4d2cdb47fe0a5dc6227c6a216cc981fd5cf3",
+          "ecommerce-api-legacy/.agents/skills/refactor-arch/references/express-adapter.md": "0:64425a615320db72d1d2fb5a8503ce99fadc971f91139295cda36d4ae210983c",
+          "ecommerce-api-legacy/.agents/skills/refactor-arch/references/flask-adapter.md": "0:6f46652771706adef26a9ac530290e6f00f2835937abb8873b21bb7d711ed410",
+          "ecommerce-api-legacy/.agents/skills/refactor-arch/references/mvc-guidelines.md": "0:ba2ac45bf52f629987796a0df6544b04ebebd35bd28c3ccdb63b168eb42b636c",
+          "ecommerce-api-legacy/.agents/skills/refactor-arch/references/project-analysis.md": "0:18c9b7b6accc36b881822a83e976331670d6b09a267a83a6c87a162d0c1bf839",
+          "ecommerce-api-legacy/.agents/skills/refactor-arch/references/refactoring-playbook.md": "0:d9decb34f46228a80c1f7b67db76c588850ba047cd41961ec47ada4487b06c5e",
+          "ecommerce-api-legacy/.agents/skills/refactor-arch/references/security-audit.md": "0:1a2e3648f358738035050f5f0942bec3aaf0211386ecb3c2e4cde33e03068a66",
+          "ecommerce-api-legacy/.agents/skills/refactor-arch/references/security-transformations.md": "0:b39e8f3e08d5ff1bd6cb820694edd4a616f3f8186584e95be0693ddf7ad17b33",
+          "ecommerce-api-legacy/.agents/skills/refactor-arch/references/severity-and-evidence.md": "0:da0231da4b6ad7981de65b1a9b06ae75d7a540148395f4d1b83df421df6c372c",
+          "ecommerce-api-legacy/.agents/skills/refactor-arch/references/validation-strategy.md": "0:65bf26fb0b74c9b52a9f25108034db02239dbbdb2b019a894406943199580418",
+          "ecommerce-api-legacy/README.md": "0:c3ec72998866fdaca845bb681c3f5fbc645d9340d1ad5bdae450ba6d4a242eb0",
+          "ecommerce-api-legacy/api.http": "0:75b17f9939177d1e8e0dccfcff47f610c37e33089bb2250c2d9f7b6c2ddbea80",
+          "ecommerce-api-legacy/package.json": "0:58692f98359d7895f1c02b752cd129840b4b8b7b1ebcc7698271cef881c70d1a",
+          "ecommerce-api-legacy/src/AppManager.js": "deleted",
+          "ecommerce-api-legacy/src/app.js": "0:d2db29f1da69cc0c3066929cd5e8f23bfbcd983e7ddb2f1d42a67c4a2579ed20",
+          "ecommerce-api-legacy/src/config.js": "0:027324b4b4216e114ea1a64d5c86046eefce2b12a4ef1334b6fdfafc0e44ff24",
+          "ecommerce-api-legacy/src/controllers.js": "0:b5e141eed19084afbcd86170b8fd7fb1f56a020338afd3e406ceae3bdb96f030",
+          "ecommerce-api-legacy/src/credentials.js": "0:a3ac0c071f9c35a72c34b881a16748149c9e6a64c1c6dbf8c0beafd3a67e9d57",
+          "ecommerce-api-legacy/src/database.js": "0:b16b12d62380f71712e79cacf4794f696dba1ed3f43d1f694a11bad8fa508a51",
+          "ecommerce-api-legacy/src/models.js": "0:b1b73f1ed12e5e16f15802a28d0a09ed0af09c36087fb4f90291fbbf0bac7e44",
+          "ecommerce-api-legacy/src/routes.js": "0:ac8a8154e46b6ad8954c44c46ad4420b21267721cc2f88c5075a19fe3b8a59f2",
+          "ecommerce-api-legacy/src/utils.js": "deleted",
+          "ecommerce-api-legacy/test/regression.test.js": "0:324feeb088bfb691e8105b0587b608442eea0a83016e15032018d6db7dee554b",
+          "reports/audit-project-2.md": "0:4ddaed2a7ab391c899c76cdc669ce0b1da110c8dc1044e16cc0ed3e03d4a732c",
+          "reports/validation/m4-ecommerce.md": "0:03ec9d3c39506b086fe3f994116e4df0a74aa9dfe12b4d563a7d873fb1557f28",
+          "reports/validation/m4-entry-probe.cjs": "0:34ea7e3f0faf2177de2a73a345dc11436c56346ea2d0940de7e6e82fa68c591c",
+          "reports/validation/m4-http-contracts.cjs": "0:3f3a3a75582767b0ba5fd06cb2687e380d2bb94271daf010c2d5da37e5a42ccc"
+        }
+      },
+      "verdict": "APPROVED",
+      "evidence": [
+        "specs/milestones/milestone-4.md",
+        "engineering/state.json"
+      ]
     },
     "M5": {
       "plan": "specs/milestones/milestone-5.md",
