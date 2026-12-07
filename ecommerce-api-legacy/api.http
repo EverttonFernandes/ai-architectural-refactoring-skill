@@ -1,31 +1,33 @@
 @baseUrl = http://localhost:3000
 
-### Checkout - sucesso
+### Checkout com pagamento simulado aceito
 POST {{baseUrl}}/api/checkout
 Content-Type: application/json
 
 {
-  "usr": "Guilherme",
-  "eml": "gui@fullcycle.com.br",
-  "pwd": "senhaforte",
+  "usr": "Aluno Sintético",
+  "eml": "checkout@example.invalid",
+  "pwd": "senha-sintetica-de-teste",
   "c_id": 2,
-  "card": "4111222233334444"
+  "card": "4000"
 }
 
-### Checkout - pagamento recusado
+### Checkout com pagamento simulado recusado
 POST {{baseUrl}}/api/checkout
 Content-Type: application/json
 
 {
-  "usr": "João",
-  "eml": "joao@teste.com",
-  "pwd": "123",
+  "usr": "Aluno Sintético",
+  "eml": "checkout@example.invalid",
+  "pwd": "senha-sintetica-de-teste",
   "c_id": 1,
-  "card": "5111222233334444"
+  "card": "5000"
 }
 
-### Relatório financeiro administrativo
+### Relatório financeiro. Configure reportToken no cliente HTTP
 GET {{baseUrl}}/api/admin/financial-report
+Authorization: Bearer {{reportToken}}
 
-### Deletar usuário
+### Exclusão de usuário com matrícula. Retorna 409 para o registro de demonstração
 DELETE {{baseUrl}}/api/users/1
+Authorization: Bearer {{deleteToken}}
