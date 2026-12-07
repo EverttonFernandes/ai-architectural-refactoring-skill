@@ -4,6 +4,23 @@ As mudanças relevantes do projeto são registradas neste arquivo. O formato seg
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-07
+
+### Added
+
+- Auditoria de `code-smells-project`, com 13 achados, matriz de 19 operações HTTP e nove testes de regressão para validar a refatoração.
+- Migração explícita do SQLite legado com backup, conversão de senhas para hash e rotação das credenciais administrativas legadas.
+
+### Changed
+
+- API Flask de e-commerce com configuração externa, fábrica da aplicação e separação entre rotas, controladores e persistência.
+- O reset do banco exige autenticação HTTP Basic e papel de administrador persistido. O processamento de pedidos valida a demanda agregada e atualiza estoque e pedido na mesma transação.
+
+### Security
+
+- Desativada a consulta SQL genérica administrativa com resposta HTTP 410. Consultas da aplicação passaram a usar parâmetros.
+- Respostas de usuários e de saúde omitem credenciais e configuração interna. A inicialização deixou de criar contas fixas, e os erros internos recebem resposta genérica.
+
 ## [1.2.0] - 2026-12-06
 
 ### Added
