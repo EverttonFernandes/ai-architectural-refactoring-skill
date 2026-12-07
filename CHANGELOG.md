@@ -4,6 +4,8 @@ As mudanças relevantes do projeto são registradas neste arquivo. O formato seg
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-07
+
 ### Added
 
 - Primeira entrega validada de `ecommerce-api-legacy`, com cópia integral da skill `refactor-arch`, auditoria de 12 achados, matriz das três rotas HTTP e 11 testes de regressão.
