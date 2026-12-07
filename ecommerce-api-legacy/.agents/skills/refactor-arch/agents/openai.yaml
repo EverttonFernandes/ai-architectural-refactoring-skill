@@ -1,0 +1,6 @@
+interface:
+  display_name: "Architectural Refactoring"
+  short_description: "Audit and safely refactor applications to MVC"
+  default_prompt: "Use $refactor-arch to analyze and audit this application. Wait for my approval before editing."
+policy:
+  allow_implicit_invocation: false

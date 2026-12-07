@@ -1,0 +1,3 @@
+# Architecture mapping
+
+Trace startup to route registration, middleware, controllers, business rules and data access; map the reverse path to response serialization or rendering. Follow nested routers/blueprints and path prefixes before identifying the exposed method/path. Mark dynamic or environment-dependent routes unresolved until observed. Document representation, status/error paths, persisted side effects, transaction boundaries, integrations, auth/ownership and shared state. Cite file and line evidence for coupling, naming and responsibility claims. Inventory test and boot commands statically, including manifests, docs and version-sensitive lifecycle hooks. Keep deployment or runtime inference separate from behavior confirmed by tests.
