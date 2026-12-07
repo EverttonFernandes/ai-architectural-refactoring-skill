@@ -4,6 +4,25 @@ As mudanças relevantes do projeto são registradas neste arquivo. O formato seg
 
 ## [Unreleased]
 
+### Added
+
+- Primeira entrega validada de `ecommerce-api-legacy`, com cópia integral da skill `refactor-arch`, auditoria de 12 achados, matriz das três rotas HTTP e 11 testes de regressão.
+- Configuração por ambiente para a porta e as credenciais administrativas de leitura e exclusão.
+
+### Changed
+
+- API Express organizada em rotas, controladores, modelos e acesso ao SQLite, com tratamento centralizado de erros.
+- Checkout exige senha explícita e comprovação da senha para contas existentes. A exclusão retorna 404 para usuários ausentes e 409 para usuários com matrículas.
+- Relatório financeiro consulta os dados em lote, mantendo o formato das respostas e a semântica de `students[].paid`.
+
+### Fixed
+
+- Checkout grava usuário, matrícula, pagamento e auditoria de forma transacional. A exclusão protege vínculos e o histórico financeiro.
+
+### Security
+
+- Relatório financeiro e exclusão de usuários exigem credenciais Bearer com permissões distintas. A API armazena senhas com scrypt e sal individual. Dados de cartão e segredos saíram dos logs.
+
 ## [1.3.0] - 2026-12-07
 
 ### Added
