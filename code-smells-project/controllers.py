@@ -1,292 +1,178 @@
-from flask import request, jsonify
+import math
+
 import models
-from database import get_db
 
-def listar_produtos():
-    try:
-        produtos = models.get_todos_produtos()
-        print("Listando " + str(len(produtos)) + " produtos")
-        return jsonify({"dados": produtos, "sucesso": True}), 200
-    except Exception as e:
-        print("ERRO: " + str(e))
-        return jsonify({"erro": str(e)}), 500
+MAX_SQLITE_INTEGER = 2**63 - 1
+CATEGORIES = ["informatica", "moveis", "vestuario", "geral", "eletronicos", "livros"]
+ORDER_STATES = ("pendente", "aprovado", "enviado", "entregue", "cancelado")
 
-def buscar_produto(id):
-    try:
-        produto = models.get_produto_por_id(id)
-        if produto:
-            return jsonify({"dados": produto, "sucesso": True}), 200
-        else:
-            return jsonify({"erro": "Produto não encontrado", "sucesso": False}), 404
-    except Exception as e:
-        return jsonify({"erro": str(e)}), 500
 
-def criar_produto():
-    try:
-        dados = request.get_json()
+class RequestError(ValueError):
+    def __init__(self, message, status=400, *, success_flag=False):
+        super().__init__(message)
+        self.status = status
+        self.success_flag = success_flag
 
-        if not dados:
-            return jsonify({"erro": "Dados inválidos"}), 400
-        if "nome" not in dados:
-            return jsonify({"erro": "Nome é obrigatório"}), 400
-        if "preco" not in dados:
-            return jsonify({"erro": "Preço é obrigatório"}), 400
-        if "estoque" not in dados:
-            return jsonify({"erro": "Estoque é obrigatório"}), 400
 
-        nome = dados["nome"]
-        descricao = dados.get("descricao", "")
-        preco = dados["preco"]
-        estoque = dados["estoque"]
-        categoria = dados.get("categoria", "geral")
-
-        if preco < 0:
-            return jsonify({"erro": "Preço não pode ser negativo"}), 400
-        if estoque < 0:
-            return jsonify({"erro": "Estoque não pode ser negativo"}), 400
+def read_product(data, *, creating):
+    if not data:
+        raise RequestError("Dados inválidos")
+    for field, label in (("nome", "Nome"), ("preco", "Preço"), ("estoque", "Estoque")):
+        if field not in data:
+            raise RequestError(f"{label} é obrigatório")
+    nome, preco, estoque = data["nome"], data["preco"], data["estoque"]
+    descricao = data.get("descricao", "")
+    categoria = data.get("categoria", "geral")
+    if not all(isinstance(value, str) for value in (nome, descricao, categoria)):
+        raise RequestError("Nome, descrição e categoria devem ser textos")
+    if type(preco) not in (float, int) or (type(preco) is int and abs(preco) > MAX_SQLITE_INTEGER) or not math.isfinite(preco):
+        raise RequestError("Preço inválido")
+    if type(estoque) is not int or abs(estoque) > MAX_SQLITE_INTEGER:
+        raise RequestError("Estoque inválido")
+    if preco < 0:
+        raise RequestError("Preço não pode ser negativo")
+    if estoque < 0:
+        raise RequestError("Estoque não pode ser negativo")
+    if creating:
         if len(nome) < 2:
-            return jsonify({"erro": "Nome muito curto"}), 400
+            raise RequestError("Nome muito curto")
         if len(nome) > 200:
-            return jsonify({"erro": "Nome muito longo"}), 400
+            raise RequestError("Nome muito longo")
+        if categoria not in CATEGORIES:
+            raise RequestError("Categoria inválida. Válidas: " + str(CATEGORIES))
+    return nome, descricao, preco, estoque, categoria
 
-        categorias_validas = ["informatica", "moveis", "vestuario", "geral", "eletronicos", "livros"]
-        if categoria not in categorias_validas:
-            return jsonify({"erro": "Categoria inválida. Válidas: " + str(categorias_validas)}), 400
 
-        id = models.criar_produto(nome, descricao, preco, estoque, categoria)
-        print("Produto criado com ID: " + str(id))
-        return jsonify({"dados": {"id": id}, "sucesso": True, "mensagem": "Produto criado"}), 201
+def criar_produto(data):
+    return models.criar_produto(*read_product(data, creating=True))
 
-    except Exception as e:
-        print("ERRO ao criar produto: " + str(e))
-        return jsonify({"erro": str(e)}), 500
 
-def atualizar_produto(id):
-    try:
-        dados = request.get_json()
+def atualizar_produto(id, data):
+    if id > MAX_SQLITE_INTEGER or models.get_produto_por_id(id) is None:
+        raise RequestError("Produto não encontrado", 404)
+    if not models.atualizar_produto(id, *read_product(data, creating=False)):
+        raise RequestError("Produto não encontrado", 404)
 
-        produto_existente = models.get_produto_por_id(id)
-        if not produto_existente:
-            return jsonify({"erro": "Produto não encontrado"}), 404
-
-        if not dados:
-            return jsonify({"erro": "Dados inválidos"}), 400
-        if "nome" not in dados:
-            return jsonify({"erro": "Nome é obrigatório"}), 400
-        if "preco" not in dados:
-            return jsonify({"erro": "Preço é obrigatório"}), 400
-        if "estoque" not in dados:
-            return jsonify({"erro": "Estoque é obrigatório"}), 400
-
-        nome = dados["nome"]
-        descricao = dados.get("descricao", "")
-        preco = dados["preco"]
-        estoque = dados["estoque"]
-        categoria = dados.get("categoria", "geral")
-
-        if preco < 0:
-            return jsonify({"erro": "Preço não pode ser negativo"}), 400
-        if estoque < 0:
-            return jsonify({"erro": "Estoque não pode ser negativo"}), 400
-
-        models.atualizar_produto(id, nome, descricao, preco, estoque, categoria)
-        return jsonify({"sucesso": True, "mensagem": "Produto atualizado"}), 200
-
-    except Exception as e:
-        return jsonify({"erro": str(e)}), 500
 
 def deletar_produto(id):
-    try:
+    if id > MAX_SQLITE_INTEGER or not models.deletar_produto(id):
+        raise RequestError("Produto não encontrado", 404)
 
-        produto = models.get_produto_por_id(id)
-        if not produto:
-            return jsonify({"erro": "Produto não encontrado"}), 404
 
-        models.deletar_produto(id)
-        print("Produto " + str(id) + " deletado")
-        return jsonify({"sucesso": True, "mensagem": "Produto deletado"}), 200
-    except Exception as e:
-        return jsonify({"erro": str(e)}), 500
+def buscar_produto(id):
+    produto = models.get_produto_por_id(id) if id <= MAX_SQLITE_INTEGER else None
+    if produto is None:
+        raise RequestError("Produto não encontrado", 404, success_flag=True)
+    return produto
 
-def buscar_produtos():
-    try:
-        termo = request.args.get("q", "")
-        categoria = request.args.get("categoria", None)
-        preco_min = request.args.get("preco_min", None)
-        preco_max = request.args.get("preco_max", None)
-
-        if preco_min:
-            preco_min = float(preco_min)
-        if preco_max:
-            preco_max = float(preco_max)
-
-        resultados = models.buscar_produtos(termo, categoria, preco_min, preco_max)
-        return jsonify({"dados": resultados, "total": len(resultados), "sucesso": True}), 200
-    except Exception as e:
-        return jsonify({"erro": str(e)}), 500
-
-def listar_usuarios():
-    try:
-        usuarios = models.get_todos_usuarios()
-
-        return jsonify({"dados": usuarios, "sucesso": True}), 200
-    except Exception as e:
-        return jsonify({"erro": str(e)}), 500
 
 def buscar_usuario(id):
+    usuario = models.get_usuario_por_id(id) if id <= MAX_SQLITE_INTEGER else None
+    if usuario is None:
+        raise RequestError("Usuário não encontrado", 404)
+    return usuario
+
+
+def read_price_filter(value):
+    if not value:
+        return None
     try:
-        usuario = models.get_usuario_por_id(id)
-        if usuario:
-            return jsonify({"dados": usuario, "sucesso": True}), 200
-        else:
-            return jsonify({"erro": "Usuário não encontrado"}), 404
-    except Exception as e:
-        return jsonify({"erro": str(e)}), 500
+        price = float(value)
+    except ValueError:
+        raise RequestError("Filtro de preço inválido") from None
+    if not math.isfinite(price):
+        raise RequestError("Filtro de preço inválido")
+    return price
 
-def criar_usuario():
+
+def buscar_produtos(termo, categoria, minimo, maximo):
+    return models.buscar_produtos(termo, categoria, read_price_filter(minimo), read_price_filter(maximo))
+
+
+def criar_usuario(data):
+    if not data:
+        raise RequestError("Dados inválidos")
+    values = tuple(data.get(field) for field in ("nome", "email", "senha"))
+    if not all(isinstance(value, str) and value for value in values):
+        raise RequestError("Nome, email e senha são obrigatórios")
+    return models.criar_usuario(*values)
+
+
+def login(data):
+    email, senha = data.get("email"), data.get("senha")
+    if not all(isinstance(value, str) and value for value in (email, senha)):
+        raise RequestError("Email e senha são obrigatórios")
+    usuario = models.login_usuario(email, senha)
+    if usuario is None:
+        raise RequestError("Email ou senha inválidos", 401, success_flag=True)
+    return usuario
+
+
+def positive_integer(value):
+    return type(value) is int and 0 < value <= MAX_SQLITE_INTEGER
+
+
+def criar_pedido(data):
+    if not data:
+        raise RequestError("Dados inválidos")
+    usuario_id = data.get("usuario_id")
+    if not usuario_id:
+        raise RequestError("Usuario ID é obrigatório")
+    if not positive_integer(usuario_id):
+        raise RequestError("Usuario ID inválido")
+    itens = data.get("itens", [])
+    if not itens:
+        raise RequestError("Pedido deve ter pelo menos 1 item")
+    if not isinstance(itens, list) or any(
+        not isinstance(item, dict)
+        or not positive_integer(item.get("produto_id"))
+        or not positive_integer(item.get("quantidade"))
+        for item in itens
+    ):
+        raise RequestError("Itens do pedido inválidos")
     try:
-        dados = request.get_json()
+        return models.criar_pedido(usuario_id, itens)
+    except models.InvalidOrder as exc:
+        raise RequestError(str(exc), success_flag=True) from None
 
-        if not dados:
-            return jsonify({"erro": "Dados inválidos"}), 400
-
-        nome = dados.get("nome", "")
-        email = dados.get("email", "")
-        senha = dados.get("senha", "")
-
-        if not nome or not email or not senha:
-            return jsonify({"erro": "Nome, email e senha são obrigatórios"}), 400
-
-        id = models.criar_usuario(nome, email, senha)
-        print("Usuário criado: " + email)
-        return jsonify({"dados": {"id": id}, "sucesso": True}), 201
-
-    except Exception as e:
-        return jsonify({"erro": str(e)}), 500
-
-def login():
-    try:
-        dados = request.get_json()
-        email = dados.get("email", "")
-        senha = dados.get("senha", "")
-
-        if not email or not senha:
-            return jsonify({"erro": "Email e senha são obrigatórios"}), 400
-
-        usuario = models.login_usuario(email, senha)
-        if usuario:
-
-            print("Login bem-sucedido: " + email)
-            return jsonify({"dados": usuario, "sucesso": True, "mensagem": "Login OK"}), 200
-        else:
-            print("Login falhou: " + email)
-            return jsonify({"erro": "Email ou senha inválidos", "sucesso": False}), 401
-
-    except Exception as e:
-        return jsonify({"erro": str(e)}), 500
-
-def criar_pedido():
-    try:
-        dados = request.get_json()
-
-        if not dados:
-            return jsonify({"erro": "Dados inválidos"}), 400
-
-        usuario_id = dados.get("usuario_id")
-        itens = dados.get("itens", [])
-
-        if not usuario_id:
-            return jsonify({"erro": "Usuario ID é obrigatório"}), 400
-        if not itens or len(itens) == 0:
-            return jsonify({"erro": "Pedido deve ter pelo menos 1 item"}), 400
-
-        resultado = models.criar_pedido(usuario_id, itens)
-
-        if "erro" in resultado:
-            return jsonify({"erro": resultado["erro"], "sucesso": False}), 400
-
-        print("ENVIANDO EMAIL: Pedido " + str(resultado["pedido_id"]) + " criado para usuario " + str(usuario_id))
-        print("ENVIANDO SMS: Seu pedido foi recebido!")
-        print("ENVIANDO PUSH: Novo pedido recebido pelo sistema")
-
-        return jsonify({
-            "dados": resultado,
-            "sucesso": True,
-            "mensagem": "Pedido criado com sucesso"
-        }), 201
-
-    except Exception as e:
-        print("ERRO CRITICO ao criar pedido: " + str(e))
-        return jsonify({"erro": str(e)}), 500
 
 def listar_pedidos_usuario(usuario_id):
-    try:
-        pedidos = models.get_pedidos_usuario(usuario_id)
-        return jsonify({"dados": pedidos, "sucesso": True}), 200
-    except Exception as e:
-        return jsonify({"erro": str(e)}), 500
+    return models.get_pedidos(usuario_id) if usuario_id <= MAX_SQLITE_INTEGER else []
 
-def listar_todos_pedidos():
-    try:
 
-        pedidos = models.get_todos_pedidos()
-        return jsonify({"dados": pedidos, "sucesso": True}), 200
-    except Exception as e:
-        return jsonify({"erro": str(e)}), 500
+def atualizar_status_pedido(pedido_id, data):
+    status = data.get("status")
+    if status not in ORDER_STATES:
+        raise RequestError("Status inválido")
+    if pedido_id <= MAX_SQLITE_INTEGER:
+        models.atualizar_status_pedido(pedido_id, status)
 
-def atualizar_status_pedido(pedido_id):
-    try:
-        dados = request.get_json()
-        novo_status = dados.get("status", "")
 
-        if novo_status not in ["pendente", "aprovado", "enviado", "entregue", "cancelado"]:
-            return jsonify({"erro": "Status inválido"}), 400
+def reset_database(email, senha):
+    resultado = models.reset_database(email, senha)
+    if resultado == "invalid":
+        raise RequestError("Autenticação necessária", 401)
+    if resultado == "forbidden":
+        raise RequestError("Acesso administrativo necessário", 403)
 
-        models.atualizar_status_pedido(pedido_id, novo_status)
-
-        if novo_status == "aprovado":
-            print("NOTIFICAÇÃO: Pedido " + str(pedido_id) + " foi aprovado! Preparar envio.")
-        if novo_status == "cancelado":
-            print("NOTIFICAÇÃO: Pedido " + str(pedido_id) + " cancelado. Devolver estoque.")
-
-        return jsonify({"sucesso": True, "mensagem": "Status atualizado"}), 200
-
-    except Exception as e:
-        return jsonify({"erro": str(e)}), 500
 
 def relatorio_vendas():
-    try:
-        relatorio = models.relatorio_vendas()
-        return jsonify({"dados": relatorio, "sucesso": True}), 200
-    except Exception as e:
-        return jsonify({"erro": str(e)}), 500
-
-def health_check():
-    try:
-        db = get_db()
-        cursor = db.cursor()
-        cursor.execute("SELECT 1")
-        cursor.execute("SELECT COUNT(*) FROM produtos")
-        produtos = cursor.fetchone()[0]
-        cursor.execute("SELECT COUNT(*) FROM usuarios")
-        usuarios = cursor.fetchone()[0]
-        cursor.execute("SELECT COUNT(*) FROM pedidos")
-        pedidos = cursor.fetchone()[0]
-
-        return jsonify({
-            "status": "ok",
-            "database": "connected",
-            "counts": {
-                "produtos": produtos,
-                "usuarios": usuarios,
-                "pedidos": pedidos
-            },
-
-            "versao": "1.0.0",
-            "ambiente": "producao",
-            "db_path": "loja.db",
-            "debug": True,
-            "secret_key": "minha-chave-super-secreta-123"
-        }), 200
-    except Exception as e:
-        return jsonify({"status": "erro", "detalhes": str(e)}), 500
+    resumo = models.resumo_vendas()
+    total, faturamento = resumo["total"], resumo["faturamento"]
+    desconto = 0
+    if faturamento > 10000:
+        desconto = faturamento * 0.1
+    elif faturamento > 5000:
+        desconto = faturamento * 0.05
+    elif faturamento > 1000:
+        desconto = faturamento * 0.02
+    return {
+        "total_pedidos": total,
+        "faturamento_bruto": round(faturamento, 2),
+        "desconto_aplicavel": round(desconto, 2),
+        "faturamento_liquido": round(faturamento - desconto, 2),
+        "pedidos_pendentes": resumo["pendentes"],
+        "pedidos_aprovados": resumo["aprovados"],
+        "pedidos_cancelados": resumo["cancelados"],
+        "ticket_medio": round(faturamento / total, 2) if total else 0,
+    }
