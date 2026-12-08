@@ -1549,10 +1549,484 @@
         "R17",
         "R18"
       ],
-      "status": "PENDING",
-      "attempts": {},
-      "approvals": {},
-      "history": []
+      "status": "APPROVED",
+      "attempts": {
+        "R08/R18": 1,
+        "R10/R16": 1,
+        "R14/R17": 1
+      },
+      "approvals": {
+        "start": {
+          "reference": "Autorização explícita do responsável nesta conversa: “pode iniciar a M5”.",
+          "scope": "Fases 1 e 2 em modo somente leitura de task-manager-api. Escrita da auditoria, dependências, execução da aplicação ou refatoração exigem aprovação específica da Fase 3.",
+          "binding": "bb8cfffa46c8e822c13ce2e509ae5895488949cc06617d776641a89099faa58a",
+          "time": "2026-12-07T18:12:05.851054+00:00",
+          "version": null
+        },
+        "correction": {
+          "reference": "Continuidade e correções autônomas autorizadas no workflow, dentro do F-006 aprovado pela confirmação “SIM” da Fase 3.",
+          "scope": "Sanitizar logs de acesso do Werkzeug no boot do Task Manager e cobrir a emissão em subprocessos reais, preservando contratos HTTP.",
+          "binding": "df1fc18b76cd5b510591a381fe0dbe63bb19a85ed4cb1aeac5f424dc7689a50d",
+          "time": "2026-12-07T18:33:54.911862+00:00",
+          "version": null
+        },
+        "release": {
+          "reference": "Autorização explícita do responsável “SIM” em 2026-12-07 em resposta à proposta de consolidar localmente v1.5.0 do candidato 6f9d5ba49d656284a68671a94b66ca191c72713c4ed7bd96dac7aa594f8f3472.",
+          "scope": "Commits atômicos propostos para M5, fechamento do CHANGELOG.md, tag anotada local v1.5.0 e registro do recibo de release no Harness.",
+          "binding": "6f9d5ba49d656284a68671a94b66ca191c72713c4ed7bd96dac7aa594f8f3472",
+          "time": "2026-12-08T00:42:45.092732+00:00",
+          "version": "v1.5.0"
+        }
+      },
+      "history": [
+        {
+          "check": "skill-copy",
+          "status": "PASS",
+          "exit_code": 0,
+          "snapshot": "bb8cfffa46c8e822c13ce2e509ae5895488949cc06617d776641a89099faa58a",
+          "command": [
+            "python3",
+            "-B",
+            "/home/everton/projetosPessoais/mba-ia-refactor-projects-skill/.git/engineering-evidence/runs/m5-audit.dEEj7BQO/check-read-only.py",
+            "skill"
+          ],
+          "output": "/home/everton/projetosPessoais/mba-ia-refactor-projects-skill/.git/engineering-evidence/objects/db9f8f6983ec70482f241a4caeac5e900cc2451dde07fb83960b1a54a9c26da1",
+          "sha256": "db9f8f6983ec70482f241a4caeac5e900cc2451dde07fb83960b1a54a9c26da1"
+        },
+        {
+          "check": "audit-read-only",
+          "status": "PASS",
+          "exit_code": 0,
+          "snapshot": "bb8cfffa46c8e822c13ce2e509ae5895488949cc06617d776641a89099faa58a",
+          "command": [
+            "sh",
+            "-c",
+            "python3 -B \"$1/run-audit.py\" && python3 -B \"$1/check-audit-evidence.py\"",
+            "sh",
+            "/home/everton/projetosPessoais/mba-ia-refactor-projects-skill/.git/engineering-evidence/runs/m5-audit.dEEj7BQO"
+          ],
+          "output": "/home/everton/projetosPessoais/mba-ia-refactor-projects-skill/.git/engineering-evidence/objects/2ea3b5ed0b5185e5ef1562d35d19158ceafbb6b0732fba24b357cefc5cb3c029",
+          "sha256": "2ea3b5ed0b5185e5ef1562d35d19158ceafbb6b0732fba24b357cefc5cb3c029"
+        },
+        {
+          "blocker": "Fases 1 e 2 concluídas em modo leitura com refactor-arch v1.2.0. Snapshot SHA-256 0a958ae60d3ab72a63d13f4de404bccb957aeb588305556fffed11bd295e4728, 12 achados e 22 pares HTTP explícitos conferidos. Audit-read-only e skill-copy PASS. Aguardando autorização específica para a Fase 3 vinculada a task-manager-api, snapshot, plano, gravação do relatório, ambiente descartável, políticas de acesso, redefinição das credenciais legadas e mudanças de comportamento explicitadas.",
+          "resolution": "Aprovação humana explícita “SIM” para a Fase 3 de task-manager-api, snapshot 0a958ae60d3ab72a63d13f4de404bccb957aeb588305556fffed11bd295e4728, F-001 a F-012, relatório original, dependências e baseline descartável, política por titular e papel, redefinição local de credenciais MD5 e deltas apresentados."
+        },
+        {
+          "check": "baseline",
+          "status": "FAIL",
+          "exit_code": 1,
+          "snapshot": "6e18015d8b88334e7a1dfdac1f7731ea22c021fa05005557f8ffc13e92734980",
+          "command": [
+            "/tmp/tmp.dzGp2pch5X/venv/bin/python",
+            "-B",
+            "/home/everton/projetosPessoais/mba-ia-refactor-projects-skill/.git/engineering-evidence/runs/m5-audit.dEEj7BQO/http-contracts.py",
+            "/tmp/tmp.dzGp2pch5X/original",
+            "baseline"
+          ],
+          "output": "/home/everton/projetosPessoais/mba-ia-refactor-projects-skill/.git/engineering-evidence/objects/e5db4ec660f9631d52345ee7b78782236c1f82d949d753978495b6a7ba7afba8",
+          "sha256": "e5db4ec660f9631d52345ee7b78782236c1f82d949d753978495b6a7ba7afba8"
+        },
+        {
+          "check": "baseline",
+          "status": "PASS",
+          "exit_code": 0,
+          "snapshot": "6e18015d8b88334e7a1dfdac1f7731ea22c021fa05005557f8ffc13e92734980",
+          "command": [
+            "/tmp/tmp.dzGp2pch5X/venv/bin/python",
+            "-B",
+            "/home/everton/projetosPessoais/mba-ia-refactor-projects-skill/.git/engineering-evidence/runs/m5-audit.dEEj7BQO/http-contracts.py",
+            "/tmp/tmp.dzGp2pch5X/original",
+            "baseline"
+          ],
+          "output": "/home/everton/projetosPessoais/mba-ia-refactor-projects-skill/.git/engineering-evidence/objects/fa698dc58931313c15c210fcdd11c0a924dd0e1e9f06c6665619f8e5ab1e4de3",
+          "sha256": "fa698dc58931313c15c210fcdd11c0a924dd0e1e9f06c6665619f8e5ab1e4de3"
+        },
+        {
+          "check": "audit-read-only",
+          "status": "FAIL",
+          "exit_code": 1,
+          "snapshot": "df1fc18b76cd5b510591a381fe0dbe63bb19a85ed4cb1aeac5f424dc7689a50d",
+          "command": [
+            "python3",
+            "-B",
+            "/home/everton/projetosPessoais/mba-ia-refactor-projects-skill/.git/engineering-evidence/runs/m5-audit.dEEj7BQO/check-final.py",
+            "audit"
+          ],
+          "output": "/home/everton/projetosPessoais/mba-ia-refactor-projects-skill/.git/engineering-evidence/objects/5177a4302a0be47772401569b2cc03d8cf93a96c917b6dcba250f3811cfef0df",
+          "sha256": "5177a4302a0be47772401569b2cc03d8cf93a96c917b6dcba250f3811cfef0df"
+        },
+        {
+          "check": "audit-read-only",
+          "status": "PASS",
+          "exit_code": 0,
+          "snapshot": "df1fc18b76cd5b510591a381fe0dbe63bb19a85ed4cb1aeac5f424dc7689a50d",
+          "command": [
+            "python3",
+            "-B",
+            "/home/everton/projetosPessoais/mba-ia-refactor-projects-skill/.git/engineering-evidence/runs/m5-audit.dEEj7BQO/check-final.py",
+            "audit"
+          ],
+          "output": "/home/everton/projetosPessoais/mba-ia-refactor-projects-skill/.git/engineering-evidence/objects/b5006c86ee231893089a43fcead4fcd208a881f94e2e96a00f9c97c86990be8d",
+          "sha256": "b5006c86ee231893089a43fcead4fcd208a881f94e2e96a00f9c97c86990be8d"
+        },
+        {
+          "check": "skill-copy",
+          "status": "PASS",
+          "exit_code": 0,
+          "snapshot": "df1fc18b76cd5b510591a381fe0dbe63bb19a85ed4cb1aeac5f424dc7689a50d",
+          "command": [
+            "python3",
+            "-B",
+            "/home/everton/projetosPessoais/mba-ia-refactor-projects-skill/.git/engineering-evidence/runs/m5-audit.dEEj7BQO/check-final.py",
+            "skill"
+          ],
+          "output": "/home/everton/projetosPessoais/mba-ia-refactor-projects-skill/.git/engineering-evidence/objects/f98db4b4b50a68ad1e8346a24a991bb05098cabdc0d62cc510c7ae6b91b2f737",
+          "sha256": "f98db4b4b50a68ad1e8346a24a991bb05098cabdc0d62cc510c7ae6b91b2f737"
+        },
+        {
+          "check": "baseline",
+          "status": "PASS",
+          "exit_code": 0,
+          "snapshot": "df1fc18b76cd5b510591a381fe0dbe63bb19a85ed4cb1aeac5f424dc7689a50d",
+          "command": [
+            "/tmp/tmp.dzGp2pch5X/venv/bin/python",
+            "-B",
+            "/home/everton/projetosPessoais/mba-ia-refactor-projects-skill/.git/engineering-evidence/runs/m5-audit.dEEj7BQO/check-final.py",
+            "baseline"
+          ],
+          "output": "/home/everton/projetosPessoais/mba-ia-refactor-projects-skill/.git/engineering-evidence/objects/9d561012be35bd78223cbe4a2c304f19d714e7f660d8e04aca1048775a44789a",
+          "sha256": "9d561012be35bd78223cbe4a2c304f19d714e7f660d8e04aca1048775a44789a"
+        },
+        {
+          "check": "final-contracts",
+          "status": "PASS",
+          "exit_code": 0,
+          "snapshot": "df1fc18b76cd5b510591a381fe0dbe63bb19a85ed4cb1aeac5f424dc7689a50d",
+          "command": [
+            "/tmp/tmp.dzGp2pch5X/venv/bin/python",
+            "-B",
+            "/home/everton/projetosPessoais/mba-ia-refactor-projects-skill/.git/engineering-evidence/runs/m5-audit.dEEj7BQO/check-final.py",
+            "contracts"
+          ],
+          "output": "/home/everton/projetosPessoais/mba-ia-refactor-projects-skill/.git/engineering-evidence/objects/73054f766cb143eef11ba41e9b6b02dd06e97588edd66526fa94a4abe07c377d",
+          "sha256": "73054f766cb143eef11ba41e9b6b02dd06e97588edd66526fa94a4abe07c377d"
+        },
+        {
+          "check": "reaudit",
+          "status": "PASS",
+          "exit_code": 0,
+          "snapshot": "df1fc18b76cd5b510591a381fe0dbe63bb19a85ed4cb1aeac5f424dc7689a50d",
+          "command": [
+            "python3",
+            "-B",
+            "/home/everton/projetosPessoais/mba-ia-refactor-projects-skill/.git/engineering-evidence/runs/m5-audit.dEEj7BQO/check-final.py",
+            "reaudit"
+          ],
+          "output": "/home/everton/projetosPessoais/mba-ia-refactor-projects-skill/.git/engineering-evidence/objects/0344f745aabcc3d8be38d1d3d99767aebb67244603a7d2ec70b925f294f663ba",
+          "sha256": "0344f745aabcc3d8be38d1d3d99767aebb67244603a7d2ec70b925f294f663ba"
+        },
+        {
+          "review": {
+            "candidate": "df1fc18b76cd5b510591a381fe0dbe63bb19a85ed4cb1aeac5f424dc7689a50d",
+            "reviewer": "codex-independent-m5-judge",
+            "results": {
+              "R06": {
+                "status": "PASS",
+                "evidence": "Conferência independente da revisão original 33dc2d134a016fbcf23ba192f179b38131002d6af1fc498d2b684b6aee795bf3 com o manifesto e a cópia de execução. Os 17 arquivos, 1.177 linhas, stack Flask/Python, dependências fixadas, domínio de tarefas, SQLite e separação parcial conferem. AST confirmou 22 pares em 14 caminhos conforme a errata explícita de reports/audit-project-3.md:250."
+              },
+              "R07/R11/R13": {
+                "status": "PASS",
+                "evidence": "Relatório original no destino autorizado, preservado byte a byte antes da errata identificada. Conferidos 12 IDs, intervalos no snapshot congelado e ordenação 1 CRITICAL, 7 HIGH e 4 MEDIUM. Os caminhos de serialização de credenciais, controle de acesso e mutações, escrita em log e seed dão suporte às classificações. A biblioteca padrão emitiu o aviso de datetime.utcnow e o baseline reexecutado emitiu LegacyAPIWarning para Query.get."
+              },
+              "R08/R18": {
+                "status": "FAIL",
+                "evidence": "O registro primário indexado confirma autor, timestamps e vínculo entre proposta, SIM humano e igualdade pré/pós-pausa nas linhas 3911, 3918 e 3933. O fingerprint e o diff autorizados conferem. O teste isolado pelo entry point documentado python app.py, com SQLite temporário e dados sintéticos, registrou o valor bruto de q de uma busca autenticada com HTTP 200. Recibo judge-startup-logging.log com SHA-256 db4414b06fec2255e5602b5d83e8d74e5a65a7cefeaa7e8fde96f690a7a8ba9f.",
+                "cause": "O servidor Werkzeug executado pelo entry point do README ainda registra parâmetros de busca no log de acesso, embora a reauditoria declare que os logs da API omitem parâmetros.",
+                "acceptance": "Subir o entry point documentado em loopback com SQLite descartável, capturar stdout/stderr e executar busca autenticada com marcador sintético. A busca continua retornando os resultados autorizados e o marcador de consulta não aparece no log."
+              },
+              "R09": {
+                "status": "PASS",
+                "evidence": "A factory Flask em task-manager-api/app.py registra os blueprints e trata erros e rollback centralmente. Configuração sai de config.py, regras e consultas saem de controllers, a view está nos adaptadores HTTP e os modelos e a sessão existente permanecem. O boot documentado foi confirmado em processo isolado."
+              },
+              "R10/R16": {
+                "status": "FAIL",
+                "evidence": "Baseline e candidato reexecutados com 34 e 41 observações, boot em processo separado e todos os 22 pares, incluindo checagem de HEAD/OPTIONS no mapa. Reexecutadas 13 regressões, com papéis, titularidade, efeito persistente, projeções, rollback, SMTP simulado e seed. O gate de reauditoria conferiu presença dos 12 IDs e a etiqueta FIXED, mas a saída do servidor foi descartada pela matriz e a verificação independente contradiz o encerramento de F-006.",
+                "cause": "F-006 permanece parcialmente aberto e a automação de contratos não captura a saída do servidor. A evidência de reauditoria atual não verifica o comportamento que declara corrigido.",
+                "acceptance": "Adicionar teste reproducível dos logs do servidor no boot documentado com valor sintético em q e evidência do resultado. Reexecutar checks de contrato e atualizar o resultado de F-006 com referência ao teste de logs."
+              },
+              "R12": {
+                "status": "PASS",
+                "evidence": "Reexecução independente de skill-copy confirmou 15 arquivos idênticos por caminho e SHA-256 nas três cópias, conferidos também com o manifesto. O candidato alterou somente os caminhos da M5."
+              },
+              "R14/R17": {
+                "status": "FAIL",
+                "evidence": "Julgamento separado do executor, após submissão e antes do commit. Conferidos históricos de lotes nas linhas indexadas 3986 e 4025 e seus SHA-256, além de lot2-http.log e suite-first.log. Os checks executáveis passaram, mas os logs de acesso retêm parâmetro de tarefa e o finding HIGH F-006 recebeu FIXED sem cobertura dessa saída.",
+                "cause": "A especificação §9 bloqueia aprovação quando um HIGH confirmado permanece aberto. O commit de entrega depende do gate independente.",
+                "acceptance": "Revalidar o candidato corrigido em novo julgamento, com confirmação determinística de que a saída do processo Flask no caminho documentado preserva a política de logs, e realizar o commit depois do gate."
+              }
+            }
+          }
+        },
+        {
+          "check": "audit-read-only",
+          "status": "PASS",
+          "exit_code": 0,
+          "snapshot": "6f9d5ba49d656284a68671a94b66ca191c72713c4ed7bd96dac7aa594f8f3472",
+          "command": [
+            "python3",
+            "-B",
+            "/home/everton/projetosPessoais/mba-ia-refactor-projects-skill/.git/engineering-evidence/runs/m5-audit.dEEj7BQO/check-final.py",
+            "audit"
+          ],
+          "output": "/home/everton/projetosPessoais/mba-ia-refactor-projects-skill/.git/engineering-evidence/objects/b5006c86ee231893089a43fcead4fcd208a881f94e2e96a00f9c97c86990be8d",
+          "sha256": "b5006c86ee231893089a43fcead4fcd208a881f94e2e96a00f9c97c86990be8d"
+        },
+        {
+          "check": "skill-copy",
+          "status": "PASS",
+          "exit_code": 0,
+          "snapshot": "6f9d5ba49d656284a68671a94b66ca191c72713c4ed7bd96dac7aa594f8f3472",
+          "command": [
+            "python3",
+            "-B",
+            "/home/everton/projetosPessoais/mba-ia-refactor-projects-skill/.git/engineering-evidence/runs/m5-audit.dEEj7BQO/check-final.py",
+            "skill"
+          ],
+          "output": "/home/everton/projetosPessoais/mba-ia-refactor-projects-skill/.git/engineering-evidence/objects/f98db4b4b50a68ad1e8346a24a991bb05098cabdc0d62cc510c7ae6b91b2f737",
+          "sha256": "f98db4b4b50a68ad1e8346a24a991bb05098cabdc0d62cc510c7ae6b91b2f737"
+        },
+        {
+          "check": "baseline",
+          "status": "PASS",
+          "exit_code": 0,
+          "snapshot": "6f9d5ba49d656284a68671a94b66ca191c72713c4ed7bd96dac7aa594f8f3472",
+          "command": [
+            "/tmp/tmp.dzGp2pch5X/venv/bin/python",
+            "-B",
+            "/home/everton/projetosPessoais/mba-ia-refactor-projects-skill/.git/engineering-evidence/runs/m5-audit.dEEj7BQO/check-final.py",
+            "baseline"
+          ],
+          "output": "/home/everton/projetosPessoais/mba-ia-refactor-projects-skill/.git/engineering-evidence/objects/9d561012be35bd78223cbe4a2c304f19d714e7f660d8e04aca1048775a44789a",
+          "sha256": "9d561012be35bd78223cbe4a2c304f19d714e7f660d8e04aca1048775a44789a"
+        },
+        {
+          "check": "final-contracts",
+          "status": "PASS",
+          "exit_code": 0,
+          "snapshot": "6f9d5ba49d656284a68671a94b66ca191c72713c4ed7bd96dac7aa594f8f3472",
+          "command": [
+            "/tmp/tmp.dzGp2pch5X/venv/bin/python",
+            "-B",
+            "/home/everton/projetosPessoais/mba-ia-refactor-projects-skill/.git/engineering-evidence/runs/m5-audit.dEEj7BQO/check-final.py",
+            "contracts"
+          ],
+          "output": "/home/everton/projetosPessoais/mba-ia-refactor-projects-skill/.git/engineering-evidence/objects/bb385121266729c04814d60ffadcc76e48dd04e51f33cf1242015012200aad1b",
+          "sha256": "bb385121266729c04814d60ffadcc76e48dd04e51f33cf1242015012200aad1b"
+        },
+        {
+          "check": "reaudit",
+          "status": "PASS",
+          "exit_code": 0,
+          "snapshot": "6f9d5ba49d656284a68671a94b66ca191c72713c4ed7bd96dac7aa594f8f3472",
+          "command": [
+            "python3",
+            "-B",
+            "/home/everton/projetosPessoais/mba-ia-refactor-projects-skill/.git/engineering-evidence/runs/m5-audit.dEEj7BQO/check-final.py",
+            "reaudit"
+          ],
+          "output": "/home/everton/projetosPessoais/mba-ia-refactor-projects-skill/.git/engineering-evidence/objects/0344f745aabcc3d8be38d1d3d99767aebb67244603a7d2ec70b925f294f663ba",
+          "sha256": "0344f745aabcc3d8be38d1d3d99767aebb67244603a7d2ec70b925f294f663ba"
+        },
+        {
+          "review": {
+            "candidate": "6f9d5ba49d656284a68671a94b66ca191c72713c4ed7bd96dac7aa594f8f3472",
+            "reviewer": "codex-independent-m5-correction-judge",
+            "results": {
+              "R06": {
+                "status": "PASS",
+                "evidence": "No snapshot original, a conferência independente do manifesto, da cópia de execução e dos decoradores contou 17 arquivos e 1.177 linhas, com 22 operações em 14 caminhos. A stack Python/Flask, as dependências fixadas, o domínio de tarefas, a separação parcial e o SQLite correspondem ao código original. A errata em reports/audit-project-3.md:250 corrige a contagem histórica de operações sem alterar o texto exibido."
+              },
+              "R07/R11/R13": {
+                "status": "PASS",
+                "evidence": "O check audit confirmou o conteúdo do relatório original no destino autorizado, seguido de uma errata identificada. Revisei os 12 intervalos no snapshot original, com 1 CRITICAL, 7 HIGH e 4 MEDIUM em ordem. Os trechos de projeção de usuário, controles de acesso, logs e seed sustentam os achados. O recibo do Python registra o aviso de datetime.utcnow e o baseline reexecutado mostrou o aviso de API legada de Query.get."
+              },
+              "R08/R18": {
+                "status": "PASS",
+                "evidence": "Conferi os registros primários 3911, 3918 e 3933 para a proposta no snapshot original do projeto, o SIM de autoria humana e a igualdade pré/pós-pausa. O check audit verificou a integridade dos recibos. Em loopback e SQLite temporário, uma busca autenticada retornou a tarefa sintética esperada e ambos os entry points emitiram o status HTTP sem o parâmetro de busca no stdout/stderr. A regressão também verifica senha sintética, caminho bruto e cabeçalho de autenticação."
+              },
+              "R09": {
+                "status": "PASS",
+                "evidence": "A factory em task-manager-api/app.py registra os blueprints, inicializa banco e configuração externalizada e trata erros e rollback centralmente. Routes fazem a adaptação HTTP, controllers implementam os casos de uso e models, utilitários e serviço de notificação preservam suas responsabilidades. Boot real confirmado pelos dois entry points documentados."
+              },
+              "R10/R16": {
+                "status": "PASS",
+                "evidence": "Reexecutei baseline e final-contracts com saídas 0. As 34 observações de baseline e 41 finais cobrem os 22 pares, incluindo conferência dos métodos automáticos no mapa, efeitos persistidos, schemas e status. A suíte executou 14 testes. A nova prova independente retornou uma tarefa sintética autorizada pela busca autenticada em ambos os servidores, com saída sanitizada, confirmando a correção do F-006. A reauditoria conferiu as 12 disposições e a ausência de mudanças nas aplicações irmãs e no manifesto de dependências."
+              },
+              "R12": {
+                "status": "PASS",
+                "evidence": "O check skill-copy reexecutado verificou 15 arquivos idênticos por caminho e SHA-256 nas três cópias, incluindo comparação com o manifesto avaliado."
+              },
+              "R14/R17": {
+                "status": "PASS",
+                "evidence": "Revisão em contexto independente, com fingerprint e cinco recibos obrigatórios do Harness verificados por SHA-256 e checks reexecutados. Conferi eventos primários 3986 e 4025, os hashes de lot2-http.log e suite-first.log, a regressão de logs e o recibo do controle negativo sem a correção. Os 12 achados foram reavaliados. Este parecer precede o commit de entrega, previsto como ação posterior ao gate."
+              }
+            }
+          }
+        }
+      ],
+      "started": "2026-12-07T18:12:06.179748+00:00",
+      "checkpoint": {
+        "head": "40489e3c1b2825f49ce18cd76382fb72689f845696da3994d00b58e4a4d422a5",
+        "paths": {}
+      },
+      "scope": [
+        "task-manager-api",
+        "reports/audit-project-3.md",
+        "reports/validation"
+      ],
+      "criteria": [
+        "R06",
+        "R07/R11/R13",
+        "R08/R18",
+        "R09",
+        "R10/R16",
+        "R12",
+        "R14/R17"
+      ],
+      "required_checks": [
+        "audit-read-only",
+        "skill-copy",
+        "baseline",
+        "final-contracts",
+        "reaudit"
+      ],
+      "executor": "codex-m5",
+      "checks": {
+        "audit-read-only": {
+          "status": "PASS",
+          "exit_code": 0,
+          "snapshot": "6f9d5ba49d656284a68671a94b66ca191c72713c4ed7bd96dac7aa594f8f3472",
+          "command": [
+            "python3",
+            "-B",
+            "/home/everton/projetosPessoais/mba-ia-refactor-projects-skill/.git/engineering-evidence/runs/m5-audit.dEEj7BQO/check-final.py",
+            "audit"
+          ],
+          "output": "/home/everton/projetosPessoais/mba-ia-refactor-projects-skill/.git/engineering-evidence/objects/b5006c86ee231893089a43fcead4fcd208a881f94e2e96a00f9c97c86990be8d",
+          "sha256": "b5006c86ee231893089a43fcead4fcd208a881f94e2e96a00f9c97c86990be8d"
+        },
+        "skill-copy": {
+          "status": "PASS",
+          "exit_code": 0,
+          "snapshot": "6f9d5ba49d656284a68671a94b66ca191c72713c4ed7bd96dac7aa594f8f3472",
+          "command": [
+            "python3",
+            "-B",
+            "/home/everton/projetosPessoais/mba-ia-refactor-projects-skill/.git/engineering-evidence/runs/m5-audit.dEEj7BQO/check-final.py",
+            "skill"
+          ],
+          "output": "/home/everton/projetosPessoais/mba-ia-refactor-projects-skill/.git/engineering-evidence/objects/f98db4b4b50a68ad1e8346a24a991bb05098cabdc0d62cc510c7ae6b91b2f737",
+          "sha256": "f98db4b4b50a68ad1e8346a24a991bb05098cabdc0d62cc510c7ae6b91b2f737"
+        },
+        "baseline": {
+          "status": "PASS",
+          "exit_code": 0,
+          "snapshot": "6f9d5ba49d656284a68671a94b66ca191c72713c4ed7bd96dac7aa594f8f3472",
+          "command": [
+            "/tmp/tmp.dzGp2pch5X/venv/bin/python",
+            "-B",
+            "/home/everton/projetosPessoais/mba-ia-refactor-projects-skill/.git/engineering-evidence/runs/m5-audit.dEEj7BQO/check-final.py",
+            "baseline"
+          ],
+          "output": "/home/everton/projetosPessoais/mba-ia-refactor-projects-skill/.git/engineering-evidence/objects/9d561012be35bd78223cbe4a2c304f19d714e7f660d8e04aca1048775a44789a",
+          "sha256": "9d561012be35bd78223cbe4a2c304f19d714e7f660d8e04aca1048775a44789a"
+        },
+        "final-contracts": {
+          "status": "PASS",
+          "exit_code": 0,
+          "snapshot": "6f9d5ba49d656284a68671a94b66ca191c72713c4ed7bd96dac7aa594f8f3472",
+          "command": [
+            "/tmp/tmp.dzGp2pch5X/venv/bin/python",
+            "-B",
+            "/home/everton/projetosPessoais/mba-ia-refactor-projects-skill/.git/engineering-evidence/runs/m5-audit.dEEj7BQO/check-final.py",
+            "contracts"
+          ],
+          "output": "/home/everton/projetosPessoais/mba-ia-refactor-projects-skill/.git/engineering-evidence/objects/bb385121266729c04814d60ffadcc76e48dd04e51f33cf1242015012200aad1b",
+          "sha256": "bb385121266729c04814d60ffadcc76e48dd04e51f33cf1242015012200aad1b"
+        },
+        "reaudit": {
+          "status": "PASS",
+          "exit_code": 0,
+          "snapshot": "6f9d5ba49d656284a68671a94b66ca191c72713c4ed7bd96dac7aa594f8f3472",
+          "command": [
+            "python3",
+            "-B",
+            "/home/everton/projetosPessoais/mba-ia-refactor-projects-skill/.git/engineering-evidence/runs/m5-audit.dEEj7BQO/check-final.py",
+            "reaudit"
+          ],
+          "output": "/home/everton/projetosPessoais/mba-ia-refactor-projects-skill/.git/engineering-evidence/objects/0344f745aabcc3d8be38d1d3d99767aebb67244603a7d2ec70b925f294f663ba",
+          "sha256": "0344f745aabcc3d8be38d1d3d99767aebb67244603a7d2ec70b925f294f663ba"
+        }
+      },
+      "checks_run": 15,
+      "budget": {
+        "used_seconds": 337.81168297299814,
+        "active_at": null
+      },
+      "candidate": "6f9d5ba49d656284a68671a94b66ca191c72713c4ed7bd96dac7aa594f8f3472",
+      "reviewed_snapshot": {
+        "head": "40489e3c1b2825f49ce18cd76382fb72689f845696da3994d00b58e4a4d422a5",
+        "paths": {
+          "reports/audit-project-3.md": "0:4862219564bc598114d741876994b89e4ea49fb5ea3d9cdef3a216923240d535",
+          "reports/validation/m5-http-contracts.py": "0:f918021360eca5dbc6e9f22082bf5f484d7b7506cd49031dccf5abc811bdb2fe",
+          "reports/validation/m5-task-manager.md": "0:ff62f2f5d3df3b26f0c2fea162fa40b4873143c64f856b894ed360758f91e864",
+          "specs/milestones/milestone-fix-5.md": "0:e0fed08ca519e22f12f7753a5be39ecd144a5682e31e7b281452c2309578568c",
+          "task-manager-api/.agents/skills/refactor-arch/SKILL.md": "0:d50aa89612d5025760ad36ac8a4974475c6641a5334a361d669728595b5ab846",
+          "task-manager-api/.agents/skills/refactor-arch/agents/openai.yaml": "0:bb46bc566951a1f5b7caf8ea46ad1b24613cafe452c4dc36203878e0c2174906",
+          "task-manager-api/.agents/skills/refactor-arch/references/anti-pattern-catalog.md": "0:0b7eed5b72a0ec99f589116a830a8bb8132d0ec6ceb3e6c539e74a505deb5d5b",
+          "task-manager-api/.agents/skills/refactor-arch/references/architecture-mapping.md": "0:57b97a259476f5a5767e3a7e326272779e959f3dbfb1a66f31829afd02eb259c",
+          "task-manager-api/.agents/skills/refactor-arch/references/audit-report-template.md": "0:685b74847b76dc98d0989625727b2a53f71bcabfbef01e00ae6d076bc24e6775",
+          "task-manager-api/.agents/skills/refactor-arch/references/deprecated-apis.md": "0:5244a2e73b8ee2a2d4c8149a266d4d2cdb47fe0a5dc6227c6a216cc981fd5cf3",
+          "task-manager-api/.agents/skills/refactor-arch/references/express-adapter.md": "0:64425a615320db72d1d2fb5a8503ce99fadc971f91139295cda36d4ae210983c",
+          "task-manager-api/.agents/skills/refactor-arch/references/flask-adapter.md": "0:6f46652771706adef26a9ac530290e6f00f2835937abb8873b21bb7d711ed410",
+          "task-manager-api/.agents/skills/refactor-arch/references/mvc-guidelines.md": "0:ba2ac45bf52f629987796a0df6544b04ebebd35bd28c3ccdb63b168eb42b636c",
+          "task-manager-api/.agents/skills/refactor-arch/references/project-analysis.md": "0:18c9b7b6accc36b881822a83e976331670d6b09a267a83a6c87a162d0c1bf839",
+          "task-manager-api/.agents/skills/refactor-arch/references/refactoring-playbook.md": "0:d9decb34f46228a80c1f7b67db76c588850ba047cd41961ec47ada4487b06c5e",
+          "task-manager-api/.agents/skills/refactor-arch/references/security-audit.md": "0:1a2e3648f358738035050f5f0942bec3aaf0211386ecb3c2e4cde33e03068a66",
+          "task-manager-api/.agents/skills/refactor-arch/references/security-transformations.md": "0:b39e8f3e08d5ff1bd6cb820694edd4a616f3f8186584e95be0693ddf7ad17b33",
+          "task-manager-api/.agents/skills/refactor-arch/references/severity-and-evidence.md": "0:da0231da4b6ad7981de65b1a9b06ae75d7a540148395f4d1b83df421df6c372c",
+          "task-manager-api/.agents/skills/refactor-arch/references/validation-strategy.md": "0:65bf26fb0b74c9b52a9f25108034db02239dbbdb2b019a894406943199580418",
+          "task-manager-api/README.md": "0:791cf3628a7aa8da7575df8b22469fd1f4f1a9da5a089c9b301db00a0bef85a5",
+          "task-manager-api/app.py": "0:d358f96f4987d03fe120c09ac8519888587b7ad76294d5f605074723d430052b",
+          "task-manager-api/auth.py": "0:a8e5713e77397bc1fa9ed9cd15b9d278ef8c6e7250d0469b7026e078902cf11a",
+          "task-manager-api/config.py": "0:82b3be0e77bc52e009d9ae140f3075c865413cf884f303c27283a974af1ec45c",
+          "task-manager-api/controllers/__init__.py": "0:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "task-manager-api/controllers/reports.py": "0:c23e9654d2a6ddf0e9383189208fdb548900dc87a557a55ef33203a1f1165f2e",
+          "task-manager-api/controllers/tasks.py": "0:54c3c651deaf12cdec1e51bb2ebc213679b90db34f9e597216ea0017f8f4bf6a",
+          "task-manager-api/controllers/users.py": "0:7108d91d848de32bc17f2f07361f40619f8965c525d6155faf484485ac3caad1",
+          "task-manager-api/models/category.py": "0:d44a453a0b73b069e8668bbecbd9157595c30fcccd17d347fe0616a8f8727375",
+          "task-manager-api/models/task.py": "0:3e56af998086c34850400d5aa6268006968796c09a8aff85ec1f5a0e29991d84",
+          "task-manager-api/models/user.py": "0:5872e3651d102f6d72fb82a27621a0d07a5209f60fe7f6597c023c777dc8e4a9",
+          "task-manager-api/routes/report_routes.py": "0:3cbec71520145c82900fd34ddea56ac5b480a7ed1d5977ffc40c3b4850e734f2",
+          "task-manager-api/routes/task_routes.py": "0:ff4ec401c408f20aecfe4cfe976f37c35b4f426cc27d29378fefd1608078edfa",
+          "task-manager-api/routes/user_routes.py": "0:d6e683ffc3c24bebd40406487dceefdd4beb5b5d8842877f7a27ff3ac6d87824",
+          "task-manager-api/seed.py": "0:262a4863bed30ea16a0cd2eee3ee3b2976a085ad05ab8079e3ad66f45d174da5",
+          "task-manager-api/services/notification_service.py": "0:34b45c7fce4a62b279d510ae2a79043b1db77704135ff04bab7740ff8658b070",
+          "task-manager-api/tests/test_access_logs.py": "0:86342f02dfe3598b6be26b2b81348eb3984994af6340d4cc5cc1db04a472aef3",
+          "task-manager-api/tests/test_regressions.py": "0:f95c97b1f97a07d27ee0cfcf6b64362159bcc1840209f4820a7f9c48479f78c8",
+          "task-manager-api/utils/access_log.py": "0:aa3ea71bdaf10eb2048b59591f42c5c86b6f41088f97d4b21b2330278bd09a81",
+          "task-manager-api/utils/clock.py": "0:71254f95f5dace907afe8f9e84f5780804780faf93d0b3a65826de7df9297aa1",
+          "task-manager-api/utils/helpers.py": "0:72f49a205b0eb0bcf099742763332b1596bdcbb65fe60cc8507314d559d198ec",
+          "task-manager-api/utils/validation.py": "0:bfd767c9b2f9ff441effc32a5f5d21e285df213b33808e1e420a119ed0eb3750"
+        }
+      },
+      "verdict": "APPROVED",
+      "correction": "specs/milestones/milestone-fix-5.md",
+      "evidence": [
+        "specs/milestones/milestone-5.md",
+        "engineering/state.json"
+      ]
     },
     "M6": {
       "plan": "specs/milestones/milestone-6.md",
