@@ -4,6 +4,21 @@ As mudanças relevantes do projeto são registradas neste arquivo. O formato seg
 
 ## [Unreleased]
 
+### Added
+- Primeira entrega validada de `task-manager-api`, com cópia integral da skill `refactor-arch`, auditoria de 12 achados, matriz de 22 operações HTTP e 14 testes de regressão.
+- Comandos locais para provisionar administradores e redefinir senhas de contas legadas. A redefinição preserva IDs, papéis e vínculos.
+
+### Changed
+
+- API Flask com fábrica de aplicação, configuração por ambiente, controladores separados e tratamento centralizado de erros.
+- O seed grava dados sintéticos em um arquivo SQLite novo em uma única transação e recusa caminhos existentes. O envio SMTP é opcional e usa configuração por ambiente.
+
+### Security
+
+- Login com token Bearer assinado e expiração. A API aplica permissões por papel e titularidade nas tarefas, contas, categorias e relatórios. Respostas de usuário omitem senhas e o catálogo público omite contagens de tarefas.
+- Senhas novas usam scrypt com sal individual. Contas legadas com hash MD5 exigem redefinição local antes do login.
+- Os logs de acesso registram o status HTTP sem parâmetros de busca ou dados de autenticação. Erros internos retornam uma resposta genérica.
+
 ## [1.4.0] - 2026-12-07
 
 ### Added
