@@ -4,6 +4,8 @@ As mudanças relevantes do projeto são registradas neste arquivo. O formato seg
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-07
+
 ### Added
 - Primeira entrega validada de `task-manager-api`, com cópia integral da skill `refactor-arch`, auditoria de 12 achados, matriz de 22 operações HTTP e 14 testes de regressão.
 - Comandos locais para provisionar administradores e redefinir senhas de contas legadas. A redefinição preserva IDs, papéis e vínculos.
