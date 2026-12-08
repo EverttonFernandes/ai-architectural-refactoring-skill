@@ -1549,7 +1549,7 @@
         "R17",
         "R18"
       ],
-      "status": "APPROVED",
+      "status": "RELEASED",
       "attempts": {
         "R08/R18": 1,
         "R10/R16": 1,
@@ -2026,7 +2026,11 @@
       "evidence": [
         "specs/milestones/milestone-5.md",
         "engineering/state.json"
-      ]
+      ],
+      "release": {
+        "version": "v1.5.0",
+        "commit": "91488af818894e8797ce794dcb143e66cf51f2bf91581ea597c1dd22d6076547"
+      }
     },
     "M6": {
       "plan": "specs/milestones/milestone-6.md",
