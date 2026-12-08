@@ -1,4 +1,5 @@
 from datetime import datetime
+import logging
 import re
 import os
 import json
@@ -35,10 +36,7 @@ def generate_id():
 
 def log_action(action, details=None):
 
-    timestamp = datetime.utcnow()
-    print(f"[{timestamp}] ACTION: {action}")
-    if details:
-        print(f"  DETAILS: {details}")
+    logging.getLogger(__name__).info("Ação registrada")
 
 def parse_date(date_string):
     try:
